@@ -1,6 +1,6 @@
 # Gói cải tiến đã duyệt: chạy lại R0 / R1
 
-Thư mục này chứa các gói guidance **đã được người duyệt và đóng băng**, dùng cho vòng cải tiến R1 trong báo cáo. Gói nằm sẵn trong repo, không cần tải thêm.
+Thư mục này chứa các gói guidance **đã duyệt và đóng băng**, dùng cho vòng cải tiến R1 trong báo cáo. Codex được team-01 ủy quyền rà và duyệt từng guide; team-01 là bên quyết định cuối cùng. Gói nằm sẵn trong repo, không cần tải thêm.
 
 ## Gói hiện có
 
@@ -10,15 +10,21 @@ Thư mục này chứa các gói guidance **đã được người duyệt và �
 
 ```text
 understanding_guidance-82c4bae8913871bf/
-├── PACKAGE.json                                   # kind, schema, approved_hash, người duyệt, danh sách id
+├── PACKAGE.json                                   # kind, schema, approved_hash, bên duyệt (Codex), danh sách id
 └── approved/
     ├── P-understanding_guidance-5fa93e94.json     # H13-034: phân biệt lúc trả tiền với câu hỏi thời gian giao (restrict, on_state)
     └── P-understanding_guidance-b70c7fc7.json     # H13-076: lượt chỉ bổ sung thông tin không chép lại điều kiện cũ (restrict, on_error)
 ```
 
-Đây là bản sao nguyên byte của gói đã chạy trên Kaggle (`runs/kaggle/test-main-prompt-guidance-r1/packages/understanding_guidance/`). sha256:
+Gói có cùng nội dung với gói đã chạy trên Kaggle (`runs/kaggle/test-main-prompt-guidance-r1/packages/understanding_guidance/`). Hash gói `82c4bae8913871bf` tính trên nội dung JSON nên không phụ thuộc kiểu xuống dòng. sha256 của từng file thì có:
 
 ```text
+# Clone trên Linux hoặc Kaggle (LF)
+65700d635615cbb71cdab00ea5d49b22c490e40408ccb96441a174522da387c2  PACKAGE.json
+f063f4283d5f76bcf43bbc8b802c132a15651be8f4e7848b7bd9207118c756fe  approved/P-understanding_guidance-5fa93e94.json
+4167841ba4a2950329bec2c302f78fe40eab4e46ee1611f87e017e9a733a3848  approved/P-understanding_guidance-b70c7fc7.json
+
+# Bản gốc lúc đo (CRLF)
 0aa490fdf4aaf4c5f8ec455942e1ee49d96592ebcd0c34b8353bdd2e8f1d135b  PACKAGE.json
 eff3703de3b4ffd8791f7a90e43940c4b7a131a6112f3d5cd94cf9063cfd7845  approved/P-understanding_guidance-5fa93e94.json
 af727f46678d0a317d496f2b31ef8221dd0a0354762961ebf6063c90c6583b0c  approved/P-understanding_guidance-b70c7fc7.json

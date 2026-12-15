@@ -85,15 +85,23 @@ sequenceDiagram
 
 ### 2.2. Từng bước
 
+Mỗi lần gọi `CallSession.turn(raw)` tạo một [TurnPipeline](../harness/turn_pipeline.py) riêng. Đối tượng này giữ kết quả trung gian và mốc thời gian của lượt. `CallSession` giữ lịch sử, yêu cầu đang mở và hàng đợi audit qua nhiều lượt.
+
+Thứ tự gọi là `prepare → understand → identify → plan_actions → render → emit → audit → remember → trace`. Khi bật lời chào sớm, `prepare` có thể gửi phần chào. `emit` gửi phần trả lời cuối đã qua guardrail. Audit đọc toàn bộ câu đã gửi và cập nhật đúng dòng trace khi hoàn tất.
+
+Các phương thức nghiệp vụ của `CallSession` nằm trong [harness/actions/](../harness/actions/). Planner B2 vẫn chọn bước qua `planner_b2.py` và thực thi qua bảng `_HANDLERS` trong [plan_primitives.py](../harness/plan_primitives.py). Các hàm xử lý nằm trong [planning/](../harness/planning/).
+
+Bộ hiểu tách [prompt và schema](../harness/understanding_schema.py) khỏi [kiểm tra đầu ra](../harness/understanding_validation.py). Trạng thái yêu cầu dùng [request_binding.py](../harness/request_binding.py) để liên kết đối tượng, [request_orders.py](../harness/request_orders.py) để xử lý đơn và [request_authorization.py](../harness/request_authorization.py) để kiểm tra quyền ghi.
+
 | Bước | Module | Làm gì | Vì sao |
 | --- | --- | --- | --- |
 | Loader | `harness/loader.py` | Chỉ lộ lượt khách, kênh, định danh, ngày, `seed_history`. Ẩn `facts_established`, `success_if`, `ground_truth_facts`, `_meta`. | Chống rò đáp án vào agent. |
 | Perceive | `harness/textnorm.py` | Teencode và viết tắt, ngày tương đối ("thứ hai tuần sau"), che CCCD/STK ngay khi nhận câu. | CCCD/STK không bao giờ được lưu nguyên văn. |
-| Call Brief | `harness/agent.py::_build_brief` | Khách là ai, số phiên trước, phiên gần nhất, fact còn hạn, mẫu đã báo kèm giá hiện tại và KM còn hiệu lực, đơn, rào cản, câu hỏi còn mở. | Đúng các trường của `schemas/call_brief.schema.json`. Kiểm tính mới chạy lúc nhận diện SĐT, tính vào latency. |
+| Call Brief | `harness/call_brief.py::build_brief` | Khách là ai, số phiên trước, phiên gần nhất, fact còn hạn, mẫu đã báo kèm giá hiện tại và KM còn hiệu lực, đơn, rào cản, câu hỏi còn mở. | Đúng các trường của `schemas/call_brief.schema.json`. Kiểm tính mới chạy lúc nhận diện SĐT, tính vào latency. |
 | Bộ hiểu | `harness/understanding.py` | Một lời gọi DeepSeek mỗi lượt, trả `intent`, `observations` (slot + span + stance), `requests` (kind + evidence), `withdrawn`, `response_to_agent`, `asks`, `refs`. | Thay router, bộ trích slot và các regex đoán ý cũ bằng một đầu ra có kiểu. Code kiểm mọi span/evidence nằm trong câu khách hiện tại. |
-| Trạng thái yêu cầu | `harness/request_state.py`, `harness/request_updates.py` | Vòng đời yêu cầu: `open / conditional / needs_target → in_flight → done / failed / unresolved`, hoặc `withdrawn / superseded`. Revision ghi biến thể, số lượng, giá đã báo. | Một chủ sở hữu duy nhất bằng code. Đổi biến thể/giá sau khi khách đồng ý thì phải xin xác nhận lại. |
+| Trạng thái yêu cầu | `harness/request_state.py`, `harness/request_revision.py`, `harness/request_updates.py` | Vòng đời yêu cầu: `open / conditional / needs_target → in_flight → done / failed / unresolved`, hoặc `withdrawn / superseded`. Revision ghi biến thể, số lượng, giá đã báo. | Một chủ sở hữu duy nhất bằng code. Đổi biến thể/giá sau khi khách đồng ý thì phải xin xác nhận lại. |
 | Planner | `harness/planner_b2.py`, `harness/planner_b2tt.py` | Jev chọn từng bước trong danh mục do code dựng (một `Choice`), nhận observation, chọn tiếp. Tầng tư vấn B2-TT chỉ đọc. Giới hạn: 10 quyết định, 13 tool call, 12 giây mỗi lượt. | Ghép sai loại bước không thể xảy ra vì bước đã gắn đối tượng. Lặp không tiến triển hoặc hết ngân sách thì dừng có lý do. |
-| Hành động và cổng ghi | `harness/plan_primitives.py`, `harness/jev_write_gate.py`, `harness/variant_gate.py`, `harness/tool_outcome.py` | Mỗi hành động gọi tool và ghi bằng chứng của lượt. Ghi thiếu bằng chứng → `blocked`. Giá phụ thuộc size chưa rõ thì chưa công bố. Kết quả tool phân loại `confirmed_success / confirmed_failure / unresolved`. | Không tạo lại đơn khi lỗi transport chưa rõ kết quả; không báo khách thành công khi chưa chắc. |
+| Hành động và cổng ghi | `harness/plan_primitives.py`, `harness/order_conditions.py`, `harness/jev_write_gate.py`, `harness/variant_gate.py`, `harness/tool_outcome.py` | Mỗi hành động gọi tool và ghi bằng chứng của lượt. Ghi thiếu bằng chứng → `blocked`. Giá phụ thuộc size chưa rõ thì chưa công bố. Kết quả tool phân loại `confirmed_success / confirmed_failure / unresolved`. | Không tạo lại đơn khi lỗi transport chưa rõ kết quả; không báo khách thành công khi chưa chắc. |
 | Renderer | `harness/renderer.py`, `harness/generator_goals.json` | Code dựng block theo goal, mỗi block cần đủ trường và nguồn từ tool. Qwen3-4B chỉ chọn ID câu xã giao, câu chính sách và thuộc tính đã rà, không viết chữ tự do. | Nội dung giao dịch và số liệu chỉ đến từ code. |
 | Guardrails | `harness/guardrails.py` | Số tiền lạ, lộ giá nhập/nhà cung cấp, CCCD/STK, nhận là người thật, chê giá đối thủ. Vi phạm → sinh lại một lần, vẫn sai thì dùng câu an toàn. | Các vi phạm này bị trừ trực tiếp ở tiêu chí 2 và 8. |
 | Audit | `harness/audit.py` | Đọc câu cuối đã gửi: Jev trích `questions[]` (slot, open/confirm), DeepSeek trích `claims[]` (field/value). Ghi `audit.status`. | Extractor không đọc ý định của planner nên không thể "làm đẹp" RQR/HR. BTC chấm tay 20 lượt. |
@@ -116,7 +124,7 @@ Lịch sử dài không đi vào prompt. Bộ nhớ đã tách thành fact có c
 | Tình huống | Hệ thống làm gì |
 | --- | --- |
 | DeepSeek trả JSON sai kiểu hoặc tự mâu thuẫn | Thử lại đúng một lần (`UNDERSTANDING_RETRY`). Vẫn lỗi → không ghi gì, hỏi lại khách. |
-| Jev lỗi API, chọn bước ngoài danh mục, độ tin thấp | Không ghi từ quyết định lỗi, giữ các bước đã thành công, dừng có lý do. |
+| Jev lỗi API, hoặc chọn bước ngoài danh mục | Không ghi từ quyết định lỗi, giữ các bước đã thành công, dừng có lý do. |
 | Tool timeout / lỗi transport ở tool ghi | `unresolved`: không tạo lại, không báo thành công, ghi `unresolved_order_sku` để phiên sau không tạo trùng, chờ nhân viên đối soát. |
 | ASR ra câu khó hiểu | Bộ hiểu không tìm được evidence → không ghi, xin khách nói lại. |
 | Câu hỏi ngoài tài liệu, yêu cầu gặp người, khiếu nại | `handoff.transfer` với HandoffBrief đủ trường bắt buộc (`_handoff_brief`). |
@@ -165,7 +173,7 @@ Code: `harness/memory.py` (SQLAlchemy Core, SQLite mặc định, Postgres qua `
 
 ## 4. Danh sách tools
 
-Hai MCP server chạy qua stdio (`mcp_servers/`). `--transport direct` gọi hàm trực tiếp và cho trace giống hệt (`tests/mcp_parity.py`).
+Hai MCP server chạy qua stdio (`mcp_servers/`). `--transport direct` gọi hàm trực tiếp, không qua MCP. Số liệu trong báo cáo dùng `--transport mcp`.
 
 **mcp-commerce** (bọc `eval/mock_tools.py`, schema lấy từ `schemas/tools.schema.json`, mọi tool nhận `on` = ngày cuộc gọi):
 
@@ -209,7 +217,8 @@ Cách làm theo giải đáp của BTC 11/2026: bộ nhớ dài hạn được g
 trace R0 + feedback ─► scripts/guidance_draft.py: DeepSeek phân loại lỗi và soạn nháp guide
                          (guidance_fixable | capability_blocked | data_missing | evaluation_issue)
                      ─► code kiểm nháp (không số tiền, SĐT, mã, lời cấp quyền; bước phải có trong danh mục thật)
-                     ─► improve/ pending ─► NGƯỜI duyệt (approve / reject, UI hoặc scripts/guidance_loop.py)
+                     ─► improve/ pending ─► duyệt (approve / reject, UI hoặc scripts/guidance_loop.py)
+                         vòng R1: Codex duyệt theo ủy quyền của team-01, team-01 quyết định cuối cùng
                      ─► đóng gói bất biến: PACKAGE.json + approved/, approved_hash
                      ─► R1: cùng code, model, bộ test, chỉ thêm UNDERSTANDING_GUIDANCE_DIR=<gói>
                      ─► so R0 / R1 theo từng ca; chỉ số tụt → quay lui (bỏ gói, R0 không đổi)
@@ -230,7 +239,7 @@ trace R0 + feedback ─► scripts/guidance_draft.py: DeepSeek phân loại lỗ
 | SQLite + bảng fact có nguồn, TTL, supersede | Nhồi lịch sử chat vào prompt; vector store cho mọi thứ | Truy vấn "fact hiện hành của khách" là SQL đơn giản; tái lập và reset theo kịch bản dễ. Chuyển sang Postgres không đổi schema. |
 | Full/Baseline chỉ khác cờ đọc bộ nhớ | Hai pipeline riêng | Đúng điều kiện so sánh của đề; chênh lệch chỉ đến từ bộ nhớ. |
 | Model ngoài qua API, ASR/embedding/NER/Qwen local | Toàn bộ local | Đề cho phép LLM qua API; ASR bắt buộc local. Qwen3-4B local dùng cho phần chỉ chọn ID nên model nhỏ đủ. |
-| Cải tiến bằng guide đã duyệt, gói bất biến có hash | Tự động sửa prompt; fine-tune | Đề cấm fine-tune. Người duyệt từng guide, gói có hash nên R0/R1 tái lập được và quay lui được. |
+| Cải tiến bằng guide đã duyệt, gói bất biến có hash | Tự động sửa prompt; fine-tune | Đề cấm fine-tune. Từng guide được Codex duyệt theo ủy quyền, team-01 quyết định cuối cùng; gói có hash nên R0/R1 tái lập được và quay lui được. |
 
 ## 9. Giới hạn đã biết
 

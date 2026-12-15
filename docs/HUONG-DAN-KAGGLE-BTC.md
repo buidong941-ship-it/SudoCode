@@ -8,7 +8,8 @@ Hướng dẫn chạy tay trên một notebook Kaggle, từ lúc tạo notebook 
 | --- | --- |
 | Tài khoản Kaggle đã xác minh số điện thoại | để bật GPU và Internet |
 | `DEEPSEEK_API_KEY`, `TYPESAFE_API_KEY` | khóa của BTC |
-| Repo | `https://github.com/buidong941-ship-it/SudoCode.git` |
+| Repo | `https://github.com/sudocodewtmhcmc/sudocode-26-team-01.git` (riêng tư) |
+| `GITHUB_TOKEN` | token GitHub chỉ đọc để clone repo; cách tạo ở [README mục 3.0](../README.md#30-lấy-mã-nguồn) |
 | Bộ test ẩn (và audio private nếu chấm ASR) | tải lên Kaggle dưới dạng **Dataset riêng tư** (bước 1.3) |
 
 Thời gian ước lượng: cài đặt 10–15 phút; chạy Full + Baseline khoảng **1 phút mỗi kịch bản** (41 kịch bản ≈ 45–60 phút; 166 kịch bản của nhóm ≈ 3–4 giờ). Kaggle giới hạn 12 giờ mỗi phiên.
@@ -27,7 +28,7 @@ Thời gian ước lượng: cài đặt 10–15 phút; chạy Full + Baseline k
        ├── ground_truth.json
        └── audio/<id>.wav
    ```
-4. **Add-ons → Secrets**: thêm `DEEPSEEK_API_KEY` và `TYPESAFE_API_KEY`, rồi tick gắn cả hai vào notebook này.
+4. **Add-ons → Secrets**: thêm `DEEPSEEK_API_KEY`, `TYPESAFE_API_KEY` và `GITHUB_TOKEN`, rồi tick gắn cả ba vào notebook này. Để notebook ở chế độ **Private**.
 
 ## 2. Các cell
 
@@ -46,10 +47,24 @@ os.environ["PYTHONIOENCODING"] = "utf-8"
 print("đã nạp khóa:", [k for k in ("DEEPSEEK_API_KEY", "TYPESAFE_API_KEY") if os.environ.get(k)])
 ```
 
-**Cell 2. Lấy repo** vào `/kaggle/working`. Không chạy trong `/kaggle/input` vì thư mục đó chỉ đọc.
+**Cell 2. Lấy repo** vào `/kaggle/working`. Không chạy trong `/kaggle/input` vì thư mục đó chỉ đọc. Token chỉ dùng cho lệnh clone này, không in ra và không lưu vào `.git/config`.
 
 ```python
-!git clone https://github.com/buidong941-ship-it/SudoCode.git /kaggle/working/repo
+import base64, subprocess
+token = s.get_secret("GITHUB_TOKEN").strip()
+auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_COUNT": "1",
+       "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+       "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {auth}"}
+r = subprocess.run(["git", "clone", "https://github.com/sudocodewtmhcmc/sudocode-26-team-01.git",
+                    "/kaggle/working/repo"], env=env)
+del token, auth, env
+print("clone xong" if r.returncode == 0 else "clone lỗi: xem mục 6")
+```
+
+Khi cell trên in `clone xong`, chạy cell sau:
+
+```python
 %cd /kaggle/working/repo
 !cp .env.example .env
 ```
@@ -78,7 +93,7 @@ Suite tự bật vLLM, chạy hai cấu hình, gọi `eval/reference_eval.py` g�
 **Cell 5. ASR** (chỉ khi có audio):
 
 ```python
-!python asr/transcribe.py --model small --audio-dir /kaggle/input/<tên-dataset>/asr/audio \
+!EXTRACTOR_BACKEND=rules python asr/transcribe.py --model small --device cpu --audio-dir /kaggle/input/<tên-dataset>/asr/audio \
     --ground-truth /kaggle/input/<tên-dataset>/asr/ground_truth.json \
     --out /kaggle/working/out/btc/asr/hypotheses.json --report /kaggle/working/out/btc/asr/asr_report.json
 !cp /kaggle/input/<tên-dataset>/asr/ground_truth.json /kaggle/working/out/btc/asr/
@@ -87,7 +102,7 @@ Suite tự bật vLLM, chạy hai cấu hình, gọi `eval/reference_eval.py` g�
     --asr /kaggle/working/out/btc/asr --out /kaggle/working/out/btc/report_asr.json
 ```
 
-`--model small` là model đã dùng cho số ASR trong báo cáo.
+`--model small`, `--device cpu` và `EXTRACTOR_BACKEND=rules` (trích thực thể bằng luật, không gọi Qwen) là cấu hình đã dùng cho số ASR trong báo cáo. Giữ `--device cpu` kể cả khi notebook có GPU: khi nhóm chạy bằng GPU trên Kaggle, faster-whisper báo thiếu `libcublas.so.12`. Nếu tên thư mục cuối ở `--sets` không phải `scenarios`, thay `scenarios` trong các đường dẫn `out/btc/scenarios/` bằng tên đó.
 
 ## 3. Kết quả
 
@@ -97,7 +112,8 @@ Suite tự bật vLLM, chạy hai cấu hình, gọi `eval/reference_eval.py` g�
 ├── scenarios/baseline_no_memory.jsonl
 ├── scenarios/report.json                # bảng A.6 từ reference_eval.py
 ├── summary.md, summary.json, suite.json # bảng tóm tắt, lệnh và cấu hình đã chạy
-└── asr/hypotheses.json, asr_report.json # nếu chạy cell 5
+├── asr/hypotheses.json, asr_report.json # nếu chạy cell 5
+└── report_asr.json                      # nếu chạy cell 5, kết quả ở khóa "asr"
 ```
 
 Thư mục con `scenarios/` lấy theo tên thư mục cuối của `--sets`. Tải về ở tab **Output** sau khi lưu phiên bản, hoặc nén lại: `!cd /kaggle/working && zip -r out.zip out`.
@@ -135,6 +151,8 @@ Chi tiết gói và cách kiểm: [improve/packages/README.md](../improve/packag
 
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 | --- | --- | --- |
+| Cell 2 báo `Repository not found` hoặc `403` | tài khoản hoặc token chưa có quyền đọc repo, token hết hạn hoặc đang chờ tổ chức duyệt | kiểm tra token theo [README mục 3.0](../README.md#30-lấy-mã-nguồn), cập nhật Secret rồi chạy lại cell 2 |
+| Cell 2 báo lỗi khi lấy Secret `GITHUB_TOKEN` | chưa thêm Secret hoặc chưa gắn vào notebook | làm lại bước 1.4 |
 | `vLLM` không khởi động, lỗi compute capability | chọn P100 | đổi sang GPU T4 x2 |
 | `[setup] NER ... 'loaded': False` | không tải được model từ Hugging Face | kiểm Internet: On; chạy lại cell 3 |
 | Log RAG báo dùng BM25 | chỉ có 1 GPU hoặc chưa tải `bge-m3` | chọn T4 x2; chạy lại cell 3 |
