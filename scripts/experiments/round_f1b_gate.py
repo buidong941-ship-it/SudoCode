@@ -2,11 +2,11 @@
 """Chấm cổng vòng F1b trên bộ 19 theo TIÊU CHÍ v2, chốt TRƯỚC khi sửa:
 docs/PLAN/TRIEN-KHAI-LATENCY-EMIT-VA-DEV-2026-11-13.md §8.9 (13/11).
 
-Vòng F (v1, §8.3) vẫn là KHÔNG ĐẠT theo tiêu chí v1 (§8.8, scripts/round_f_gate.py giữ nguyên làm hồ sơ). Script này chỉ chấm
+Vòng F (v1, §8.3) vẫn là KHÔNG ĐẠT theo tiêu chí v1 (§8.8, scripts/experiments/round_f_gate.py giữ nguyên làm hồ sơ). Script này chỉ chấm
 vòng F1b. Mốc so sánh là trace vòng F (rf-full / rf-base) lọc đúng bộ 19. Chỉ đọc trace và báo cáo, không gọi model,
 không sửa eval/reference_eval.py.
 
-    python scripts/round_f1b_gate.py --scenarios /tmp/suites/set19 --full new_full.jsonl --baseline new_base.jsonl \
+    python scripts/experiments/round_f1b_gate.py --scenarios /tmp/suites/set19 --full new_full.jsonl --baseline new_base.jsonl \
         --ref-full rf_full.jsonl --ref-baseline rf_base.jsonl --report report.json --report-ref report_ref.json \
         --latency latency/latency_report.json --dev dev/dev_report.json --checks full=... --checks baseline=... --out <dir>
 
@@ -16,12 +16,12 @@ import collections
 import glob
 import json
 import os
+from pathlib import Path
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = str(Path(__file__).resolve().parents[2])
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from round_f_gate import API_KEYS, PSEUDO, creates, f2, f3, identical, load, lp  # noqa: E402  (hàm dùng chung với v1)
 
 CRITERIA_VERSION = "v2"

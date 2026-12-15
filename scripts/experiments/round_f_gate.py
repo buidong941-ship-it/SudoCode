@@ -3,7 +3,7 @@
 docs/PLAN/TRIEN-KHAI-LATENCY-EMIT-VA-DEV-2026-11-13.md §8.3 (13/11). Chỉ đọc trace / báo cáo; không gọi model; không sửa
 eval/reference_eval.py (chỉ đọc report.json của nó).
 
-    python scripts/round_f_gate.py --scenarios /tmp/suites/set57 --full new_full.jsonl --baseline new_base.jsonl \
+    python scripts/experiments/round_f_gate.py --scenarios /tmp/suites/set57 --full new_full.jsonl --baseline new_base.jsonl \
         --report report_new.json --report-old report_old.json --latency latency/latency_report.json \
         --dev dev/dev_report.json --checks full=checks/variants_checks.json --checks baseline=... --out <dir>
 
@@ -12,10 +12,11 @@ import argparse
 import collections
 import json
 import os
+from pathlib import Path
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = str(Path(__file__).resolve().parents[2])
 sys.path.insert(0, ROOT)
 
 # mốc chốt trước (§8.2 / §8.3) trên bộ 57, dev 13/11 cùng điều kiện

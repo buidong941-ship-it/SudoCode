@@ -9,7 +9,7 @@ Phân loại lượt lệch ĐẦU TIÊN của mỗi kịch bản:
   same_input_understanding_differs → biến động DeepSeek;  same_understanding_steps_differ → biến động Jev;
   same_steps_text_differs → render đổi (F1b nếu lượt có câu F1b) hoặc Qwen;  input_differs → lệch từ phía trên (đã ghi nguồn).
 Chỉ đọc file; không gọi model.
-    python scripts/f1b_divergence.py --ref-full A --ref-base B --new-full C --new-base D --ref-db X.db --new-db Y.db --out <dir>"""
+    python scripts/experiments/f1b_divergence.py --ref-full A --ref-base B --new-full C --new-base D --ref-db X.db --new-db Y.db --out <dir>"""
 import argparse
 import json
 import os

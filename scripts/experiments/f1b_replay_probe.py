@@ -8,14 +8,15 @@ Dựng lại trạng thái theo cách của b2_improve_probe.py, nhưng phiên m
   - lượt đích: bắt nguyên đối số / prompt của bộ hiểu; "hội thoại gần đây" thay bằng đúng câu đã ghi của tiền tố;
     gọi thật K lần (DeepSeek: understand(); Jev: dựng lại phiên mỗi lần, lượt đích dùng planner_b2.jev_decide).
 Điểm đo R1–R7 và quy tắc đọc: §8.11. Chạy lần lượt trên hai bản đóng băng (v37 rồi v36 sau freeze_apply --overlay):
-    python scripts/f1b_replay_probe.py run --tag v37 --scenarios /tmp/suites/set19 --traces ref_full=... ref_base=... new_full=... \
+    python scripts/experiments/f1b_replay_probe.py run --tag v37 --scenarios /tmp/suites/set19 --traces ref_full=... ref_base=... new_full=... \
         new_base=... --db ref_full=... new_full=... --memo <file> --out <dir> [--k 5] [--dry]
-    python scripts/f1b_replay_probe.py compare --a <dir>/replay_v36.json --b <dir>/replay_v37.json --out <dir>"""
+    python scripts/experiments/f1b_replay_probe.py compare --a <dir>/replay_v36.json --b <dir>/replay_v37.json --out <dir>"""
 import argparse
 import copy
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import sqlite3
 import sys
@@ -24,7 +25,7 @@ import time
 import traceback
 from unittest.mock import patch
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = str(Path(__file__).resolve().parents[2])
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 

@@ -1,7 +1,7 @@
 """D68 shadow (chỉ đọc): một bộ hiểu lượt (Qwen) trả observations / requests / safety / ambiguity theo hợp đồng D68,
 chấm với gold đã được người dùng duyệt (runs/shadow-d68/ra-codex-20261110/nhan_de_xuat.json); rules chỉ là đối chứng.
 
-    python scripts/shadow_d68.py <gold.json> <phieu.csv> <rules_doi_chung.jsonl> <out_dir>
+    python scripts/experiments/shadow_d68.py <gold.json> <phieu.csv> <rules_doi_chung.jsonl> <out_dir>
 
 Không ghi gì vào world, không có executor; module KHÔNG được runtime import (bộ hiểu mới chưa điều khiển giao dịch).
 Đặc tả chấm v1 (đóng băng trước khi chạy, theo mục 5 báo cáo rà):
@@ -14,9 +14,10 @@ Không ghi gì vào world, không có executor; module KHÔNG được runtime i
 import csv
 import json
 import os
+from pathlib import Path
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 REQUESTS = ["place_order", "change_order_address", "exchange", "return", "cancel", "callback", "handoff", "forget_me", "order_status"]
 WRITE_REQ = {"place_order", "change_order_address", "exchange", "return", "cancel", "callback"}
@@ -201,7 +202,7 @@ def main():
     shadow, d_shadow = score(gold, preds)
     ref, d_ref = score(gold, rules, fields=("requests", "safety"))
     model = {"jev": settings.jev_model, "deepseek": settings.deepseek_model}.get(BACKEND, settings.qwen_model)
-    report = {"spec": "v1 (đóng băng trong scripts/shadow_d68.py trước lượt chạy)", "backend": BACKEND, "model": model,
+    report = {"spec": "v1 (đóng băng trong scripts/experiments/shadow_d68.py trước lượt chạy)", "backend": BACKEND, "model": model,
               "api_requests": CALLS["requests"], "n_gold": len(gold), "n_pred": len(preds),
               "errors": errors, f"shadow_{BACKEND}": shadow, "rules_reference": ref,
               "note": ("Qwen giả lập vai bộ hiểu (không phải Jev thật). " if BACKEND == "qwen" else f"{BACKEND} API thật. ")
