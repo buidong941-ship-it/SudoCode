@@ -579,7 +579,7 @@ def prepare(session, understanding, requests):
 
 def apply(requests, session, u, gate, turn):
     """Áp quyết định trên đúng trạng thái đã xét; không đọc lại ý khách bằng regex."""
-    from harness.request_state import ACTIVE, ORDER_KINDS
+    from harness.request_state import ORDER_KINDS
     requests.turn_act = (u.get("response") or {}).get("act")
     if requests.turn_act in ("decline", "defer") or any(x.get("kind") == "exchange" for x in u.get("withdrawn") or []):
         requests.exchange_choices = {}

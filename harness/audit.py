@@ -131,7 +131,7 @@ def _candidates(sents):
 
 
 def _claim_value(field, span, value):
-    from harness.llm_extract import MONEY_FIELDS, _claim_value as cv
+    from harness.llm_extract import _claim_value as cv
     if field in POLARITY:
         return value if isinstance(value, bool) else None
     return cv(field, span, None)

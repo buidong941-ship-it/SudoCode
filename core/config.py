@@ -98,28 +98,17 @@ class Settings:
     extractor_async: bool = field(default_factory=lambda: _env("EXTRACTOR_ASYNC", "1") not in ("0", "off", "false"))
     extractor_confidence_gate: bool = field(default_factory=lambda: _env("EXTRACTOR_CONFIDENCE_GATE", "0") not in ("0", "off", "false"))
     extractor_jev_hybrid: bool = field(default_factory=lambda: _env("EXTRACTOR_JEV_HYBRID", "0") not in ("0", "off", "false"))
-    # A6: khi Jev không chọn slot address/payment mà luật đã cắt được giá trị:
-    # accept = theo Jev (cũ) | qwen = để Qwen làm trọng tài | rules = giữ giá trị của luật
-    jev_drop_policy: str = field(default_factory=lambda: _env("JEV_DROP_POLICY", "qwen").lower())
-    # D18–D21: phiên bản chứng chỉ luật (rule_confidence đã xóa 24/11; chỉ còn giá trị 1, xem _check_removed). 1 = hành vi cũ (mặc định tới khi D21 đạt điều kiện);
-    # 2 = CERT v2 (NEG/QUES, sửa bug m2, ghép câu hỏi–trả lời, khớp bản có dấu, theo từng slot, thêm slot) + phủ định trong luật
     extractor_cert_version: int = field(default_factory=lambda: int(_env("EXTRACTOR_CERT_VERSION", "1")))
-    # D16/D27: cờ CHỈ DÙNG KHI ĐO các bước nới CERT v2, cộng dồn, cách nhau dấu phẩy (blocker,budget). Rỗng = không nới (mặc định)
-    cert_v2_relax: str = field(default_factory=lambda: _env("CERT_V2_RELAX", "").lower())
     # Mục E: thư mục improve/ có approved/ để agent nạp (harness/improve_hook.py). Rỗng = tắt (mặc định, cấu hình đo vòng 0)
     improve_dir: str = field(default_factory=lambda: _env("IMPROVE_DIR", ""))
-    # B-H: planner LLM dự phòng (planner_llm đã xóa 24/11; chỉ còn rules, xem _check_removed) — rules = tắt; jev = Jev chính, Qwen dự phòng; qwen = chỉ Qwen
     planner_backend: str = field(default_factory=lambda: _env("PLANNER_BACKEND", "rules").lower())
-    # Bộ chọn hành động của planner. rules giữ đường bảng hiện tại để làm đối chứng A/B.
     jev_simulated: bool = field(default_factory=lambda: _env("JEV_SIMULATED", "0") == "1")
     goal_contract: bool = field(default_factory=lambda: _env("GOAL_CONTRACT", "0") == "1")
-    extractor_no_jev: bool = field(default_factory=lambda: _env("EXTRACTOR_NO_JEV", "0") == "1")
     # 09/11: hợp đồng v2 — một luật stance chung (harness/stance.py) cho claim, slot lựa chọn của khách, guardrail và
     # action ghi dữ liệu; kiểm cam kết "đã làm" (harness/commitments.json); xác nhận ngắn chỉ hiệu lực khi có việc đang chờ;
     # (đối soát tạo đơn theo SKU/ngày đã bỏ 10/11, FINAL G1). D59 duyệt 10/11: mặc định BẬT; CONTRACT_V2=0 = hành vi cũ.
     contract_v2: bool = field(default_factory=lambda: _env("CONTRACT_V2", "1") == "1")
     planner_selector: str = field(default_factory=lambda: _check_choice("PLANNER_SELECTOR", "rules", {"rules"}))
-    planner_jev_min_conf: float = field(default_factory=lambda: float(_env("PLANNER_JEV_MIN_CONF", "0.6")))
     # D50 (PLAN-2026-11-05-PLANNER-TABLE): planner đọc bảng quyết định harness/planner_rules.json.
     # 1b (06/11): _plan if-else cũ đã bỏ, bảng là đường duy nhất; PLANNER_TABLE=0 không còn nghĩa → báo lỗi (xem _check_removed).
     # PLANNER_SKIP_SINCE: bỏ các dòng bảng có "since" thuộc danh sách (vd "D51" = planner như trước D51, dùng cho vòng 0 của mục 20b).
@@ -128,11 +117,7 @@ class Settings:
     # L1 (05/11): gọi router song song với bước trích slot (router không cần slot). D58: mặc định BẬT; =0 = nối tiếp như cũ (trace trùng, tests/latency_parallel_check.py).
     # Chỉ song song ở lượt không đọc SĐT và không đang hỏi danh tính (định danh có thể đổi tóm tắt phiên trước).
     parallel_router: bool = field(default_factory=lambda: _env("PARALLEL_ROUTER", "1") not in ("0", "off", "false"))
-    # D68 (người dùng duyệt 10/11): DeepSeek flash quyết định khách có yêu cầu thao tác ghi hay không (request_gate đã xóa 24/11; REQUESTS_BACKEND phải rỗng, xem _check_removed).
-    # Rỗng = tắt (agent y hệt R0). REQUESTS_GATE=control (chặn tool ghi) | shadow (chỉ ghi trace).
     requests_backend: str = field(default_factory=lambda: _env("REQUESTS_BACKEND", ""))
-    requests_gate: str = field(default_factory=lambda: _env("REQUESTS_GATE", "control"))
-    requests_timeout_s: float = field(default_factory=lambda: float(_env("REQUESTS_TIMEOUT_S", "10")))
     # Kiến trúc đích (người dùng duyệt triển khai 11/11): UNDERSTANDING=deepseek → MỘT lần gọi DeepSeek Flash thay router +
     # nhận diện yêu cầu + trích slot khách (rules/CERT/Jev hybrid/Qwen) — harness/understanding.py. Rỗng = R0.
     understanding: str = field(default_factory=lambda: _env("UNDERSTANDING", ""))
@@ -205,9 +190,6 @@ class Settings:
     # AUDIT_DRAIN_TIMEOUT_S rồi ghi audit_status=timeout (không bỏ im lặng).
     audit_async: bool = field(default_factory=lambda: _env("AUDIT_ASYNC", "1") == "1")
     audit_drain_timeout_s: float = field(default_factory=lambda: float(_env("AUDIT_DRAIN_TIMEOUT_S", "240")))
-    # B3: MỘT bước = một hành động nguyên tử workflow chạy trong lượt (read_* / check_window / commit_request / clarify), cộng
-    # dồn mọi pha và mọi yêu cầu của lượt; tới trần thì dừng (`max_steps`), yêu cầu còn lại giữ nguyên trạng thái.
-    b3_max_steps: int = field(default_factory=lambda: int(_env("PLANNER_B3_MAX_STEPS", "8")))
     # Chỉ để kiểm tích hợp không có Secret: Qwen đóng vai DeepSeek ở bộ hiểu (trace ghi rõ). Không dùng cho số báo cáo.
     deepseek_simulated: bool = field(default_factory=lambda: _env("DEEPSEEK_SIMULATED", "0") == "1")
     # L3 (05/11): endpoint Qwen RIÊNG cho extractor + summarizer (vd vLLM thứ hai ở GPU 1), để không tranh GPU với generator.
@@ -257,10 +239,11 @@ class Settings:
                 "qwen_model": self.qwen_model, "qwen_base_url": self.qwen_base_url, "qwen_thinking": self.qwen_thinking,
                 "extractor_backend": self.extractor_backend, "extractor_llm": self.extractor_llm,
                 "extractor_async": self.extractor_async, "extractor_confidence_gate": self.extractor_confidence_gate,
-                "extractor_jev_hybrid": self.extractor_jev_hybrid, "jev_drop_policy": self.jev_drop_policy,
-                "extractor_cert_version": self.extractor_cert_version, "cert_v2_relax": self.cert_v2_relax,
+                "extractor_jev_hybrid": self.extractor_jev_hybrid,
+                "extractor_cert_version": self.extractor_cert_version,
                 "planner_backend": self.planner_backend, "planner_selector": self.planner_selector,
-                "planner_jev_min_conf": self.planner_jev_min_conf, "jev_simulated": self.jev_simulated, "goal_contract": self.goal_contract, "extractor_no_jev": self.extractor_no_jev, "contract_v2": self.contract_v2, "requests_backend": self.requests_backend or None, "requests_gate": self.requests_gate, "understanding": self.understanding or None, "arch": self.arch or None, "deepseek_simulated": self.deepseek_simulated,
+                "jev_simulated": self.jev_simulated, "goal_contract": self.goal_contract, "contract_v2": self.contract_v2,
+                "requests_backend": self.requests_backend or None, "understanding": self.understanding or None, "arch": self.arch or None, "deepseek_simulated": self.deepseek_simulated,
                 "planner_variant": self.planner_variant,
                 "planner_b2_budget": {"max_decisions": self.b2_max_decisions, "max_tool_calls": self.b2_max_tool_calls,
                                       "deadline_s": self.b2_deadline_s, "min_conf": self.b2_min_conf},
@@ -270,7 +253,6 @@ class Settings:
                                      "max_tokens": self.guidance_max_tokens},
                 "understanding_guidance": {"dir": self.understanding_guidance_dir or None, "max": self.ug_max,
                                            "allow_expand": self.ug_allow_expand, "trace_input": self.ug_trace_input},
-                "planner_b3_max_steps": self.b3_max_steps,
                 "planner_skip_since": list(self.planner_skip_since), "product_lexicon": self.product_lexicon,
                 "parallel_router": self.parallel_router, "order_qty": self.order_qty, "qwen_extract_base_url": self.qwen_extract_base_url or None,
                 "improve_dir": self.improve_dir,
@@ -307,7 +289,7 @@ def _check_removed():
 # Cờ legacy chỉ còn ý nghĩa trên R0 / TG cũ. Trên ARCH=target chúng KHÔNG được đọc (hợp đồng: audit đích không gọi CERT /
 # Jev hybrid / Qwen-sau-Jev; generator đích không dùng coverage→sinh lại). Ghi vào config để biết cờ nào bị bỏ qua.
 TARGET_IGNORED_FLAGS = ("EXTRACTOR_CONFIDENCE_GATE", "EXTRACTOR_CERT_VERSION", "EXTRACTOR_JEV_HYBRID", "EXTRACTOR_NO_JEV",
-                        "AGENT_CLAIM_BACKEND", "AGENT_QUESTION_BACKEND", "QUESTION_CLF", "STRIP_QUESTIONS", "JEV_DROP_POLICY",
+                        "AGENT_CLAIM_BACKEND", "AGENT_QUESTION_BACKEND", "QUESTION_CLF", "STRIP_QUESTIONS",
                         "PLANNER_BACKEND", "PARALLEL_ROUTER")
 
 
@@ -315,7 +297,7 @@ PLANNER_VARIANTS = ("b1", "b2_jev")
 
 
 def check_variant(variant, s=None):
-    """Tổ hợp mâu thuẫn bị từ chối rõ (mục 3): b2/b3 chỉ chạy trên ARCH=target; selector legacy giữ rules; B2 không dùng
+    """Tổ hợp mâu thuẫn bị từ chối rõ (mục 3): b2 chỉ chạy trên ARCH=target; selector legacy giữ rules; B2 không dùng
     planner LLM dự phòng (PLANNER_BACKEND) và không fallback. Ngân sách B2 phải hữu hạn, dương."""
     s = s or settings
     if variant not in PLANNER_VARIANTS:

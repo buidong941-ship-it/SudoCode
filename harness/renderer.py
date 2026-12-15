@@ -18,7 +18,7 @@ import time
 
 from core.config import settings
 from core.llm.deepseek import usage_stage
-from harness.textnorm import find_money, fold
+from harness.textnorm import fold
 
 # goal do LLM compose (không mang dữ kiện giao dịch); mọi goal khác là block code render
 COMPOSE_GOALS = ("closing", "defer_ack", "policy_answer", "recommend")
