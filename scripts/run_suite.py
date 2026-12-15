@@ -7,12 +7,12 @@
 
 Các bước:
 1. Có backend dùng Qwen → bật server vLLM (scripts/serve_llm.sh) nếu chưa chạy; tắt lại khi xong (trừ --keep-server).
-2. (--smoke) chạy tests/smoke.sh trước.
+2. (--smoke) chạy tests/smoke.py trước.
 3. Với mỗi bộ kịch bản: run_eval.py cấu hình full + baseline_no_memory → eval/reference_eval.py của BTC → report.json.
 4. Ghi <out>/summary.md + summary.json (bảng A.6 rút gọn mỗi bộ) và suite.json (lệnh, cấu hình, thời gian).
 Thoát mã 1 nếu có kịch bản lỗi hoặc một bước thất bại — để Kaggle/CI báo đỏ.
 
-Bộ kịch bản: sample = test_set/public_sample, dev = datagen/out_nat/dev, test = datagen/out_nat/test, hoặc một đường dẫn bất kỳ.
+Bộ kịch bản: sample = test_set/public_sample, dev = dataset/scenarios/dev, test = dataset/scenarios/test, hoặc một đường dẫn bất kỳ.
 """
 import argparse
 import json
@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from core.config import settings  # noqa: E402
 
-SETS = {"sample": "test_set/public_sample", "dev": "datagen/out_nat/dev", "test": "datagen/out_nat/test"}
+SETS = {"sample": "test_set/public_sample", "dev": "dataset/scenarios/dev", "test": "dataset/scenarios/test"}
 
 
 STEP_TIMEOUT = int(os.environ.get("STEP_TIMEOUT", "5400"))
@@ -152,7 +152,7 @@ def main():
     ap.add_argument("--tag", default=None, help="tên lần chạy (mặc định thời gian)")
     ap.add_argument("--serve", default="auto", choices=["auto", "never"], help="auto: tự bật vLLM khi có backend qwen")
     ap.add_argument("--keep-server", action="store_true", help="không tắt vLLM khi xong (chạy tiếp lệnh khác)")
-    ap.add_argument("--smoke", action="store_true", help="chạy tests/smoke.sh trước")
+    ap.add_argument("--smoke", action="store_true", help="chạy tests/smoke.py trước")
     a = ap.parse_args()
     a.router = os.environ.get("SUITE_ROUTER") or a.router
     a.extractor = os.environ.get("SUITE_EXTRACTOR") or a.extractor
@@ -185,7 +185,7 @@ def main():
                     raise SystemExit("không bật được vLLM — xem " + os.environ["VLLM_LOG"])
                 started_server = True
         if a.smoke:
-            rc = sh([bash(), "tests/smoke.sh"], log, env={**os.environ, "OUT": os.path.join(out, "smoke")})
+            rc = sh([sys.executable, "tests/smoke.py"], log, env={**os.environ, "OUT": os.path.join(out, "smoke")})
             meta["steps"].append({"step": "smoke", "rc": rc}); failed |= rc != 0
         if os.environ.get("SUITE_EXTRACT_EVAL") == "1":
             rc = sh([sys.executable, "scripts/extract_eval.py", "--modes", "rules", "llm", "hybrid",

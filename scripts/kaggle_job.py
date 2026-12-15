@@ -151,7 +151,9 @@ def slug(job):
 
 
 def push(k, a):
-    suite = ["--sets", *a.sets, "--configs", *a.configs, "--router", a.router, "--generator", a.generator,
+    # The private job archive excludes dataset/ and bundles the legacy generated sets.
+    sets = [f"datagen/out_nat/{name}" if name in ("dev", "test") else name for name in a.sets]
+    suite = ["--sets", *sets, "--configs", *a.configs, "--router", a.router, "--generator", a.generator,
              "--extractor", a.extractor, "--workers", str(a.workers), "--tag", a.job]
     if a.only:
         suite += ["--only", *a.only]

@@ -73,6 +73,8 @@ out_v3/
 # Snapshot thử nghiệm và kiểm thử phát triển lưu local.
 /candidates/
 /tests/*
+!/tests/smoke.py
+!/tests/smoke.sh
 !/tests/ui_dashboard_check.py
 !/tests/ui_v2_check.py
 # Bản sao lưu cục bộ
