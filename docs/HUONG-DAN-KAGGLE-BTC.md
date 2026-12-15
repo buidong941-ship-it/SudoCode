@@ -8,8 +8,7 @@ Hướng dẫn chạy tay trên một notebook Kaggle, từ lúc tạo notebook 
 | --- | --- |
 | Tài khoản Kaggle đã xác minh số điện thoại | để bật GPU và Internet |
 | `DEEPSEEK_API_KEY`, `TYPESAFE_API_KEY` | khóa của BTC |
-| Repo | `https://github.com/sudocodewtmhcmc/sudocode-26-team-01.git` (riêng tư) |
-| `GITHUB_TOKEN` | token GitHub chỉ đọc để clone repo; cách tạo ở [README mục 3.0](../README.md#30-lấy-mã-nguồn) |
+| Repo | `https://github.com/buidong941-ship-it/SudoCode.git` (công khai) |
 | Bộ test ẩn (và audio private nếu chấm ASR) | tải lên Kaggle dưới dạng **Dataset riêng tư** (bước 1.3) |
 
 Thời gian ước lượng: cài đặt 10–15 phút; chạy Full + Baseline khoảng **1 phút mỗi kịch bản** (41 kịch bản ≈ 45–60 phút; 166 kịch bản của nhóm ≈ 3–4 giờ). Kaggle giới hạn 12 giờ mỗi phiên.
@@ -28,7 +27,7 @@ Thời gian ước lượng: cài đặt 10–15 phút; chạy Full + Baseline k
        ├── ground_truth.json
        └── audio/<id>.wav
    ```
-4. **Add-ons → Secrets**: thêm `DEEPSEEK_API_KEY`, `TYPESAFE_API_KEY` và `GITHUB_TOKEN`, rồi tick gắn cả ba vào notebook này. Để notebook ở chế độ **Private**.
+4. **Add-ons → Secrets**: thêm `DEEPSEEK_API_KEY` và `TYPESAFE_API_KEY`, rồi gắn cả hai vào notebook này. Để notebook ở chế độ **Private**.
 
 ## 2. Các cell
 
@@ -47,24 +46,10 @@ os.environ["PYTHONIOENCODING"] = "utf-8"
 print("đã nạp khóa:", [k for k in ("DEEPSEEK_API_KEY", "TYPESAFE_API_KEY") if os.environ.get(k)])
 ```
 
-**Cell 2. Lấy repo** vào `/kaggle/working`. Không chạy trong `/kaggle/input` vì thư mục đó chỉ đọc. Token chỉ dùng cho lệnh clone này, không in ra và không lưu vào `.git/config`.
+**Cell 2. Lấy repo** trong phiên mới. Nếu đã clone, chỉ chạy dòng `%cd` và giữ file `.env` hiện có.
 
 ```python
-import base64, subprocess
-token = s.get_secret("GITHUB_TOKEN").strip()
-auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_COUNT": "1",
-       "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
-       "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {auth}"}
-r = subprocess.run(["git", "clone", "https://github.com/sudocodewtmhcmc/sudocode-26-team-01.git",
-                    "/kaggle/working/repo"], env=env)
-del token, auth, env
-print("clone xong" if r.returncode == 0 else "clone lỗi: xem mục 6")
-```
-
-Khi cell trên in `clone xong`, chạy cell sau:
-
-```python
+!git clone https://github.com/buidong941-ship-it/SudoCode.git /kaggle/working/repo
 %cd /kaggle/working/repo
 !cp .env.example .env
 ```
@@ -79,6 +64,8 @@ Kiểm cuối log:
 - `[setup] GPU 0, Tesla T4` và `[setup] GPU 1, Tesla T4`;
 - `[setup] NER {... 'loaded': True ...}`. Nếu là `False`, hệ thống vẫn chạy nhưng che địa chỉ chỉ bằng regex;
 - `[setup] vLLM 0.9.2 ...`.
+
+Có thể chạy `!python tests/smoke.py` ngay sau khi cài để kiểm tra 78 lượt mẫu trên CPU trước khi dùng các API.
 
 **Cell 4. Chạy Full + Baseline và chấm** (đổi `<tên-dataset>`):
 
@@ -151,8 +138,7 @@ Chi tiết gói và cách kiểm: [improve/packages/README.md](../improve/packag
 
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 | --- | --- | --- |
-| Cell 2 báo `Repository not found` hoặc `403` | tài khoản hoặc token chưa có quyền đọc repo, token hết hạn hoặc đang chờ tổ chức duyệt | kiểm tra token theo [README mục 3.0](../README.md#30-lấy-mã-nguồn), cập nhật Secret rồi chạy lại cell 2 |
-| Cell 2 báo lỗi khi lấy Secret `GITHUB_TOKEN` | chưa thêm Secret hoặc chưa gắn vào notebook | làm lại bước 1.4 |
+| Cell 2 không clone được | Internet tắt hoặc thư mục đích đã tồn tại | Kiểm tra Internet và đường dẫn. Dùng phiên mới để clone sạch. |
 | `vLLM` không khởi động, lỗi compute capability | chọn P100 | đổi sang GPU T4 x2 |
 | `[setup] NER ... 'loaded': False` | không tải được model từ Hugging Face | kiểm Internet: On; chạy lại cell 3 |
 | Log RAG báo dùng BM25 | chỉ có 1 GPU hoặc chưa tải `bge-m3` | chọn T4 x2; chạy lại cell 3 |

@@ -6,7 +6,7 @@ Agent telesale tiếng Việt có bộ nhớ xuyên phiên và đa kênh. Khi kh
 
 | Hạng mục | Giá trị |
 | --- | --- |
-| Repo | <https://github.com/sudocodewtmhcmc/sudocode-26-team-01> (riêng tư, cách clone ở [mục 3.0](#30-lấy-mã-nguồn)) |
+| Repo | <https://github.com/buidong941-ship-it/SudoCode> (công khai, cách clone ở [mục 3.0](#30-lấy-mã-nguồn)) |
 | Profile đánh giá | `RUN_PROFILE=kaggle`, cấu hình đã dùng để đo. Server Linux: xem mục 3a, phải đặt thêm `QWEN_MODEL` |
 | Cờ hành vi | Đã đặt sẵn trong `.env.example` (`ARCH=target`, `PLANNER_VARIANT=b2_jev`, `B2_TWO_TIER=1`…). Không cần sửa. |
 
@@ -66,46 +66,19 @@ Qwen3-4B chạy qua vLLM, mà vLLM chỉ chạy trên Linux. Chọn đường c�
 
 ### 3.0. Lấy mã nguồn
 
-Repo để riêng tư, nên tài khoản GitHub dùng để clone phải có quyền đọc repo.
-
-**Tạo token chỉ đọc** (cần cho Kaggle và server không có trình duyệt):
-
-1. Đăng nhập GitHub, vào **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. Đặt tên và thời hạn ngắn (ví dụ 7 ngày). **Resource owner** chọn `sudocodewtmhcmc`.
-3. **Repository access** chọn **Only select repositories**, rồi chọn `sudocode-26-team-01`.
-4. **Permissions → Repository permissions → Contents** chọn **Read-only**. Không cần thêm quyền ghi nào.
-5. Bấm **Generate token** và sao chép ngay, vì GitHub chỉ hiện token một lần. Nếu token ở trạng thái **Pending**, quản trị viên tổ chức phải duyệt thì token mới đọc được repo.
-
-Nếu tài khoản chỉ là cộng tác viên bên ngoài tổ chức (outside collaborator), token fine-grained không dùng được với repo này. Khi đó tạo **Tokens (classic)** với quyền `repo`, nếu tổ chức cho phép. Token classic có quyền rộng hơn (đọc và ghi mọi repo mà tài khoản truy cập được), nên đặt thời hạn ngắn và xóa ngay sau khi dùng. Chi tiết: [tài liệu GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
-
-Không ghi token vào link clone, file trong repo hay cell notebook. Dùng xong thì xóa token trên GitHub.
-
-**Kaggle:** lưu token trong **Add-ons → Secrets** với tên `GITHUB_TOKEN`, gắn vào notebook, rồi chạy cell sau. Token chỉ dùng cho lệnh clone này, không in ra và không lưu vào `.git/config`.
+Repo công khai. Trên Kaggle, bật Internet rồi chạy cell sau một lần trong phiên mới.
 
 ```python
-import base64, os, subprocess
-from kaggle_secrets import UserSecretsClient
-token = UserSecretsClient().get_secret("GITHUB_TOKEN").strip()
-auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_COUNT": "1",
-       "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
-       "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {auth}"}
-r = subprocess.run(["git", "clone", "https://github.com/sudocodewtmhcmc/sudocode-26-team-01.git",
-                    "/kaggle/working/repo"], env=env)
-del token, auth, env
-print("clone xong" if r.returncode == 0 else "clone lỗi: kiểm tra quyền và thời hạn của token")
+!git clone https://github.com/buidong941-ship-it/SudoCode.git /kaggle/working/repo
+%cd /kaggle/working/repo
 ```
 
 **Laptop hoặc server:**
 
 ```bash
-git clone https://github.com/sudocodewtmhcmc/sudocode-26-team-01.git
-cd sudocode-26-team-01
+git clone https://github.com/buidong941-ship-it/SudoCode.git
+cd SudoCode
 ```
-
-Trên Windows, Git Credential Manager thường mở trình duyệt để đăng nhập. Nếu Git hỏi trong terminal, nhập tên tài khoản GitHub ở `Username` và dán **token** ở `Password` (không dùng mật khẩu GitHub).
-
-Lỗi `Repository not found` hoặc `403` thường do tài khoản hay token chưa có quyền đọc, token đã hết hạn hoặc đang chờ tổ chức duyệt.
 
 ### 3a. Kaggle hoặc server Linux có GPU (Kaggle là cấu hình đã dùng để đo, khuyến nghị cho BTC)
 
@@ -233,7 +206,15 @@ runs/btc/rag_results.json, report_rag.json    # nếu chạy 4.4, kết quả �
 
 `questions[]` và `claims[]` trong trace do bộ trích của hệ thống sinh, cách trích mô tả ở [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) mục 2.2 và [docs/BAO-CAO.md](docs/BAO-CAO.md) mục 1.
 
-Thử nhanh không cần khóa API, chỉ để kiểm luồng chứ không dùng làm số báo cáo: thêm `--router rules --generator offline --extractor rules` vào cuối lệnh `run_suite.py` ở 4.2 (giá trị sau ghi đè giá trị trước). Không có khóa thì bộ hiểu không chạy được, agent thường xin khách nói lại và TSR có thể bằng 0%. Bước này chỉ kiểm tra luồng có chạy hết và ghi đủ file hay không.
+### 4.6. Kiểm tra nhanh trên CPU
+
+Sau khi cài `requirements-core.txt`, chạy từ thư mục gốc trên Windows, Linux hoặc Kaggle (thêm `!` trong notebook).
+
+```bash
+python tests/smoke.py
+```
+
+Lệnh chạy 7 kịch bản public qua MCP ở cả Full và Baseline, kiểm tra 39 lượt mỗi cấu hình và ghi `runs/smoke/sample/report.json`. Có thể dùng `bash tests/smoke.sh` hoặc thêm `--smoke` vào lệnh suite để kiểm tra trước. Bước smoke dùng luật và SQLite riêng, không cần khóa API. Lệnh suite chính vẫn cần các model theo cấu hình đã chọn.
 
 ## 5. Tái lập số trong báo cáo
 
@@ -269,7 +250,7 @@ python scripts/run_suite.py --sets dataset/scenarios/dev dataset/scenarios/test 
 # → runs/r0/dev/…, runs/r0/test/… (trace + report.json mỗi bộ), runs/r0/summary.md (hai bộ cạnh nhau)
 ```
 
-Trỏ hai bộ thành hai `--sets` riêng. Không trỏ `dataset/scenarios`, vì loader đọc cả thư mục con và sẽ gộp hai bộ làm một.
+Trong `scripts/run_suite.py`, có thể viết gọn `--sets dev test` cho hai đường dẫn trên. `--sets sample` dùng `test_set/public_sample` có sẵn trong Git. Không trỏ `dataset/scenarios`, vì loader đọc cả thư mục con và sẽ gộp hai bộ làm một.
 
 Số trong báo cáo được đo với prompt bộ hiểu trong `harness/understanding.py` của commit nộp, không cần áp overlay. Lần đo ghi sha256 bắt đầu bằng `4d96d4e7`, tính trên file xuống dòng kiểu CRLF (Windows). Clone trên Linux hoặc Kaggle dùng LF, nên `sha256sum` ra `b5a82380…`. Hai bản chỉ khác ký tự xuống dòng. Sau refactor, prompt và schema nằm trong `harness/understanding_schema.py`. Các hash trên chỉ dùng để đối chiếu bản đã đo.
 
@@ -404,7 +385,7 @@ Dùng bản clone sạch của repo và **không giải nén `runs.tar.gz`** (m�
 
 1. Tạo notebook, chọn **Accelerator: GPU T4 x2** và **Internet: On**.
 2. **Add-ons → Secrets**: thêm và gắn vào notebook `DEEPSEEK_API_KEY`, `TYPESAFE_API_KEY`, `UI_PASSWORD` (mật khẩu tự đặt, ít nhất 8 ký tự). Thiếu một trong ba thì script dừng.
-3. Thêm Secret `GITHUB_TOKEN` và chạy cell clone ở [mục 3.0](#30-lấy-mã-nguồn). Sau đó chạy cell sau ở chế độ tương tác, không dùng **Save & Run All**:
+3. Chạy cell clone ở [mục 3.0](#30-lấy-mã-nguồn). Sau đó chạy cell sau ở chế độ tương tác, không dùng **Save & Run All**:
 
    ```python
    !cd /kaggle/working/repo && cp .env.example .env && python -u kaggle/ui_dashboard.py
@@ -416,7 +397,7 @@ Dùng bản clone sạch của repo và **không giải nén `runs.tar.gz`** (m�
 
 ### 9.2. Laptop, Qwen chạy trên Kaggle
 
-**Bước 1. Bật Qwen trên Kaggle.** Tạo notebook GPU T4 x2, bật Internet, để **Private** và không chia sẻ output vì output có khóa truy cập. Chỉ cần Secret `GITHUB_TOKEN`. Chạy cell clone ở [mục 3.0](#30-lấy-mã-nguồn), rồi chạy:
+**Bước 1. Bật Qwen trên Kaggle.** Tạo notebook GPU T4 x2, bật Internet, để **Private** và không chia sẻ output vì output có khóa truy cập. Chạy cell clone ở [mục 3.0](#30-lấy-mã-nguồn), rồi chạy:
 
 ```python
 !cd /kaggle/working/repo && python -u kaggle/qwen_tunnel.py
@@ -427,8 +408,8 @@ Chờ cell in `QWEN_BASE_URL` và `QWEN_API_KEY`. Giữ cell chạy.
 **Bước 2. Cài trên laptop** (chỉ làm lần đầu). Windows PowerShell:
 
 ```powershell
-git clone https://github.com/sudocodewtmhcmc/sudocode-26-team-01.git
-cd sudocode-26-team-01
+git clone https://github.com/buidong941-ship-it/SudoCode.git
+cd SudoCode
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
