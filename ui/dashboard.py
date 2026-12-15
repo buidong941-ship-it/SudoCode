@@ -3,7 +3,6 @@
     python -m streamlit run ui/dashboard.py --theme.base=light
 """
 from pathlib import Path
-import runpy
 import sys
 
 import streamlit as st
@@ -61,14 +60,15 @@ with st.container(key="workspace_heading"):
       <p>Tư vấn, theo dõi cuộc gọi và xem lịch sử khách hàng.</p>
     </header>''')
 
-# shortcut: tái dùng script v2 đang khóa hash; khi v2 có hàm render công khai thì gọi trực tiếp.
-workspace = runpy.run_path(str(HERE / "app_v2.py"))
-if not workspace["get_engine"]().calls:
-    with workspace["tab_call"]:
+from ui import app_v2
+
+tab_call, tab_metrics, report = app_v2.render_workspace()
+if not app_v2.get_engine().calls:
+    with tab_call:
         st.html('''<section class="call-empty">
           <h2>Chưa có cuộc gọi</h2>
           <p>Chọn số điện thoại và kênh liên hệ trong phần Thiết lập cuộc gọi.</p>
         </section>''')
-if "rep" in workspace:
-    with workspace["tab_metrics"]:
-        report_comparison(workspace["rep"], workspace["E"])
+if report is not None:
+    with tab_metrics:
+        report_comparison(report, app_v2.E)

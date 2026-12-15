@@ -33,9 +33,6 @@ import streamlit as st  # noqa: E402
 from ui import engine as E  # noqa: E402  (đặt env cho core trước khi core được import)
 from improve.store import PROMISE_RX  # noqa: E402
 
-st.set_page_config(page_title="SUDO CODE · Telesale agent", layout="wide")
-
-
 def password_gate():
     """UI_PASSWORD đặt (bắt buộc khi mở UI ra ngoài, vd kaggle/ui_tunnel*.py) → phải nhập đúng mới thấy UI. Không đặt = máy cá nhân."""
     import hmac
@@ -52,7 +49,6 @@ def password_gate():
     st.stop()
 
 
-password_gate()
 
 SLOT_LABEL = {"room_area_m2": "Diện tích phòng (m²)", "has_children": "Có con nhỏ", "household_size": "Số người trong nhà",
               "budget_vnd": "Ngân sách", "size": "Size", "color": "Màu", "payment": "Thanh toán", "product_advised": "Sản phẩm đã tư vấn",
@@ -94,70 +90,6 @@ def get_engine():
     return engines[want]
 
 
-BOOT = boot()
-
-# ---------- thanh bên: chỉ cái nhân viên cần + cảnh báo ảnh hưởng cuộc gọi ----------
-with st.sidebar:
-    st.markdown("### SUDO CODE · Telesale")
-    if BOOT["ok"]:
-        st.success("Sẵn sàng tiếp nhận cuộc gọi")
-    else:
-        st.error("Không mở được cuộc gọi B2 — xem cảnh báo")
-        for m in BOOT["mismatch"]:
-            st.caption(f"⚠ {m}")
-    missing = [k for k, v in (BOOT.get("keys_present") or {}).items() if not v]
-    if missing:
-        st.warning("Thiếu khóa API: " + ", ".join(missing))
-    if "khác cấu hình đo" in (BOOT.get("label") or ""):
-        st.warning("Đang chạy KHÁC cấu hình đo (không có Qwen compose) — chỉ để xem.")
-    st.session_state["reviewer"] = st.text_input("Tên nhân viên", st.session_state.get("reviewer", ""),
-                                                 help="bắt buộc để đánh giá câu trả lời và duyệt FAQ")
-    st.session_state["ns_name"] = st.text_input("Khách demo", st.session_state.get("ns_name", "demo"),
-                                                help="mỗi tên = một bộ nhớ khách riêng")
-    st.session_state["config"] = st.radio("Chế độ", ["full", "baseline_no_memory"], horizontal=True,
-                                          format_func=lambda x: "Có bộ nhớ" if x == "full" else "Không bộ nhớ (baseline)")
-    eng = get_engine()
-    pkg = E.active_package()
-    if E.CANDIDATE:
-        st.markdown("**Candidate tích hợp** · áp dụng khi mở cuộc gọi")
-        busy = eng.sess is not None
-        eng.two_tier = st.checkbox("Tư vấn hai tầng (B2-TT)", value=eng.two_tier, disabled=busy, key=f"tt-{eng.ns}",
-                                   help="B2_TWO_TIER: tìm / so sánh / giá thấp nhất chỉ đọc; giao dịch vẫn qua cổng của bản chính")
-        eng.use_guidance = st.checkbox("Dùng gói hướng dẫn đang kích hoạt", value=eng.use_guidance, disabled=busy, key=f"gd-{eng.ns}",
-                                       help="tắt = kho rỗng (R0); bật = gói đã duyệt + đóng gói + kích hoạt ở tab Cải tiến (R1)")
-        ga = E.guidance_active()
-        st.caption("Gói hướng dẫn: " + (f"{os.path.basename(ga['package'])} ({str(ga.get('approved_hash'))[:12]})"
-                                        if ga.get("package") else "chưa kích hoạt gói nào"))
-        st.caption(f"Chế độ {'cuộc gọi đang mở' if busy else 'cuộc gọi mới'}: **{eng.mode()}** — {E.MODE_LABEL[eng.mode()]}")
-        st.caption("Gói FAQ: không nạp (candidate chỉ khác gói hướng dẫn)")
-    else:
-        st.caption("Gói FAQ: " + (f"đang bật ({str(pkg.get('approved_hash'))[:12]})" if pkg.get("package") else "tắt"))
-    with st.expander("Thông tin hệ thống"):
-        st.caption(BOOT["label"])
-        st.caption(f"ARCH={BOOT['arch']} · PLANNER_VARIANT={BOOT['planner_variant']}")
-        if E.PROFILE_INFO.get("snapshot"):
-            st.caption(f"snapshot `{E.PROFILE_INFO['snapshot']}`")
-        if E.PROFILE_INFO.get("code"):
-            _c = E.PROFILE_INFO["code"]
-            st.caption(f"Code: freeze `{_c['freeze']}` · " + {"ok": f"khớp {_c['checked']} tệp", "mismatch": f"LỆCH {len(_c['bad'])} tệp",
-                                                              "absent": "chưa kiểm (không có tệp freeze)", "none": "không khai báo"}[_c["status"]])
-        if BOOT.get("keys_present"):
-            st.caption("Key API: " + ", ".join(f"{k} {'có' if v else 'THIẾU'}" for k, v in BOOT["keys_present"].items()))
-        st.caption(f"namespace `{eng.ns}` · DB `{os.environ.get('DATABASE_URL')}`")
-        st.caption(f"Gói FAQ: `{os.path.relpath(pkg['package'], E.ROOT) if pkg.get('package') else '—'}` · hash {pkg.get('approved_hash')} "
-                   "— áp dụng cho cuộc gọi mở sau")
-        if st.button("Xoá bộ nhớ khách này", disabled=eng.sess is not None):
-            eng.reset()
-            st.success("đã xoá bộ nhớ + reset mock")
-    if st.button("Chuẩn bị dữ liệu UI để tải về", help="feedback, trace UI, bộ nhớ UI, kho duyệt FAQ — tải về trước khi phiên Kaggle tắt"):
-        st.session_state["ui_zip"] = E.export_ui_data()
-    if st.session_state.get("ui_zip"):
-        st.download_button("Tải ui_data.zip", st.session_state["ui_zip"], file_name="ui_data.zip", mime="application/zip")
-
-tab_call, tab_demo, tab_mem, tab_metrics, tab_improve = st.tabs(["Cuộc gọi", "Demo C.6", "Bộ nhớ", "Chỉ số", "Cải tiến"])
-
-
-# ---------- Call Brief (cột phải) ----------
 def show_brief(brief, compact=False):
     if not brief:
         return
@@ -274,121 +206,6 @@ def show_turn(eng, row, feedback=True):
                 st.markdown("**ghi bộ nhớ:** " + ", ".join(f"{w.get('key')} ({w.get('op')})" for w in row["memory_writes"]))
 
 
-# ---------- Cuộc gọi: chat giữa, brief phải ----------
-with tab_call:
-    eng = get_engine()
-    can_call = BOOT["ok"] or E.PROFILE_INFO["profile"] not in E.B2_PROFILES
-    with st.expander("Thiết lập cuộc gọi", expanded=not eng.calls):
-        c1, c2, c3, c4 = st.columns(4)
-        phone = c1.text_input("SĐT khách (mô phỏng)", E.DEMO_PHONE)
-        channel = c2.selectbox("Kênh", E.CHANNELS)
-        day = c3.date_input("Ngày gọi", value=None, help="để trống = 2026-10-15 (reference_date của đề)")
-        ident = c4.text_input("Zalo/FB id (kênh chat)", "")
-    b1, b2, _ = st.columns([2, 2, 6])
-    if b1.button("Bắt đầu cuộc gọi mới", type="primary", disabled=not can_call):
-        eng.start_call(phone, channel, day.isoformat() if day else None, ident or None)
-    if b2.button("Kết thúc cuộc gọi", disabled=eng.sess is None):
-        with st.spinner("đang lưu phiên (chờ audit nền xong)…"):
-            eng.end_call()
-        st.success("đã lưu phiên vào bộ nhớ")
-    if eng.calls:
-        cur = eng.calls[-1]
-        left, right = st.columns([3, 2], gap="large")
-        with left:
-            st.markdown(f"**{cur['call']}** · {cur['date']} · {cur['channel']}" + ("" if eng.sess else " · đã kết thúc")
-                        + (f" · chế độ {cur['mode']}" if cur.get("mode") else ""))
-            for row in cur["turns"]:
-                show_turn(eng, row)
-            if eng.sess:
-                msg = st.chat_input("Khách nói…")
-                if msg:
-                    eid = hashlib.sha1(f"{cur['session_id']}|{len(cur['turns'])}|{msg}".encode()).hexdigest()[:16]
-                    with st.spinner("agent đang trả lời…"):
-                        eng.say(msg, event_id=eid)
-                    st.rerun()
-        with right, st.container(border=True):
-            show_brief(cur["brief"])
-    else:
-        st.caption("Bấm “Bắt đầu cuộc gọi mới”. Gọi lần hai với cùng SĐT để thấy Call Brief.")
-
-# ---------- Demo C.6 ----------
-with tab_demo:
-    eng = get_engine()
-    st.markdown("Kịch bản đề bài C.6: **cuộc 1** tư vấn, báo giá + KM, hẹn hỏi người nhà → **cuộc 2** (3 ngày sau) "
-                "nhận diện khách, Call Brief, không hỏi lại, chốt đơn → **cuộc 3** (M2) hỏi vận đơn.")
-    n = st.radio("Chạy tới cuộc", [1, 2, 3], index=1, horizontal=True)
-    if st.button("Chạy demo từ đầu", type="primary", disabled=eng.sess is not None):
-        with st.spinner("đang chạy…"):
-            eng.run_demo(upto=n)
-    for c in eng.calls:
-        st.markdown(f"---\n### {c['call']} · {c['date']}")
-        left, right = st.columns([3, 2], gap="large")
-        with left:
-            for row in c["turns"]:
-                show_turn(eng, row, feedback=False)
-        with right, st.container(border=True):
-            show_brief(c["brief"], compact=True)
-
-# ---------- Bộ nhớ: timeline theo ngày; bảng kỹ thuật khi cần ----------
-with tab_mem:
-    eng = get_engine()
-    cid = eng.customer_id()
-    if not cid:
-        st.caption("Chưa có khách nào trong bộ nhớ này.")
-    else:
-        ev = eng.timeline(cid)
-        days = {}
-        for e in ev:
-            days.setdefault(e["date"] or "—", []).append(e)
-        for d, items in days.items():
-            with st.container(border=True):
-                st.markdown(f"**{d}**")
-                for e in items:
-                    det = e["detail"]
-                    if e["kind"] == "phiên":
-                        st.markdown(f"📞 {e['what']}")
-                        if det:
-                            st.caption(det)
-                    elif e["kind"] == "báo giá":
-                        st.markdown(f"💬 Báo giá {e['what']}: {money((det or {}).get('giá'))}"
-                                    + (f" · KM {det.get('KM')} (hết {det.get('KM hết hạn')})" if (det or {}).get("KM") else ""))
-                    elif e["kind"] == "hành động":
-                        st.markdown(f"✅ {e['what']} " + " · ".join(f"{k} {v}" for k, v in (det or {}).items())
-                                    + (" — **lỗi**" if e["status"] == "lỗi" else ""))
-                    elif e["what"] not in HIDE_SLOTS:
-                        old = e["status"].startswith("superseded")
-                        txt = f"{SLOT_LABEL.get(e['what'], e['what'])}: {show_val(e['what'], det)}"
-                        st.markdown(f"📝 ~~{txt}~~ (đã thay)" if old else f"📝 {txt}")
-        with st.expander("Bảng fact kỹ thuật (có nguồn, trạng thái, hết hạn)"):
-            kinds = st.multiselect("Hiện", ["phiên", "báo giá", "fact", "hành động"], default=["fact"])
-            only_cur = st.checkbox("Ẩn fact đã bị thay thế", value=False)
-            rows = [e for e in ev if e["kind"] in kinds and not (only_cur and e["status"].startswith("superseded"))]
-            st.dataframe([{"ngày": e["date"], "loại": e["kind"], "mục": e["what"],
-                           "nội dung": e["detail"] if isinstance(e["detail"], str) else json.dumps(e["detail"], ensure_ascii=False),
-                           "nguồn": e["source"], "trạng thái": e["status"]} for e in rows], width="stretch")
-
-# ---------- Chỉ số ----------
-with tab_metrics:
-    reps = E.reports()
-    if not reps:
-        st.caption("Chưa có report.json dưới runs/.")
-    else:
-        pick = st.selectbox("Report", range(len(reps)), format_func=lambda i: reps[i]["label"])
-        meta = reps[pick]
-        st.markdown(f"**Phiên bản:** {meta['version']} · **Bộ dữ liệu:** {meta['dataset']} · **Backend:** {meta['backend']} · "
-                    f"**Ngày đo:** {meta['measured']}")
-        if meta["version"] == "?":
-            st.warning("Report chưa gắn nhãn phiên bản — không dùng làm số hiện hành.")
-        rep = json.load(open(meta["path"], encoding="utf-8"))
-        st.markdown(f"{rep.get('n_scenarios')} kịch bản")
-        st.table([{"Chỉ số": t, "Baseline": b, "Hệ thống (full)": s} for t, b, s in E.metric_table(rep)])
-        fails = ((rep.get("system") or {}).get("task_success_rate") or {}).get("failures") or []
-        if fails:
-            with st.expander(f"{len(fails)} cuộc gọi trượt TSR"):
-                st.table([{"scenario": f["scenario"], "call": f["call"], "ca khó": f.get("hard_case"),
-                           "lý do": "; ".join(f.get("reasons") or [])} for f in fails])
-
-# ---------- Cải tiến: từng bước ----------
 STEPS = ["1 · Tiếp nhận", "2 · Soạn nháp", "3 · Duyệt & đóng gói"]
 
 
@@ -679,6 +496,7 @@ def sandbox_panel(p, by, names):
     pid, pl = p["id"], p["payload"]
     if not st.checkbox("So sánh trước / sau với Jev thật", key=f"sbopen-{pid}"):
         return
+    BOOT = boot()
     keys_ok = bool(BOOT.get("ok")) and all((BOOT.get("keys_present") or {}).values())
     with st.container(border=True):
         st.caption("Chạy luồng agent THẬT (bộ hiểu DeepSeek → truy hồi hướng dẫn → Jev chọn bước → tool → trả lời) hai phiên thử độc lập, "
@@ -939,11 +757,195 @@ def guidance_flow():
                 st.error(f"{type(e).__name__}: {e}")
 
 
-with tab_improve:
-    if E.CANDIDATE:
-        guidance_flow()
-        st.divider()
-        if st.checkbox("Xem luồng FAQ cũ (đã dừng mở rộng)", key="show_faq"):
+def render_workspace():
+    password_gate()
+    BOOT = boot()
+
+    # ---------- thanh bên: chỉ cái nhân viên cần + cảnh báo ảnh hưởng cuộc gọi ----------
+    with st.sidebar:
+        st.markdown("### SUDO CODE · Telesale")
+        if BOOT["ok"]:
+            st.success("Sẵn sàng tiếp nhận cuộc gọi")
+        else:
+            st.error("Không mở được cuộc gọi B2 — xem cảnh báo")
+            for m in BOOT["mismatch"]:
+                st.caption(f"⚠ {m}")
+        missing = [k for k, v in (BOOT.get("keys_present") or {}).items() if not v]
+        if missing:
+            st.warning("Thiếu khóa API: " + ", ".join(missing))
+        if "khác cấu hình đo" in (BOOT.get("label") or ""):
+            st.warning("Đang chạy KHÁC cấu hình đo (không có Qwen compose) — chỉ để xem.")
+        st.session_state["reviewer"] = st.text_input("Tên nhân viên", st.session_state.get("reviewer", ""),
+                                                     help="bắt buộc để đánh giá câu trả lời và duyệt FAQ")
+        st.session_state["ns_name"] = st.text_input("Khách demo", st.session_state.get("ns_name", "demo"),
+                                                    help="mỗi tên = một bộ nhớ khách riêng")
+        st.session_state["config"] = st.radio("Chế độ", ["full", "baseline_no_memory"], horizontal=True,
+                                              format_func=lambda x: "Có bộ nhớ" if x == "full" else "Không bộ nhớ (baseline)")
+        eng = get_engine()
+        pkg = E.active_package()
+        if E.CANDIDATE:
+            st.markdown("**Candidate tích hợp** · áp dụng khi mở cuộc gọi")
+            busy = eng.sess is not None
+            eng.two_tier = st.checkbox("Tư vấn hai tầng (B2-TT)", value=eng.two_tier, disabled=busy, key=f"tt-{eng.ns}",
+                                       help="B2_TWO_TIER: tìm / so sánh / giá thấp nhất chỉ đọc; giao dịch vẫn qua cổng của bản chính")
+            eng.use_guidance = st.checkbox("Dùng gói hướng dẫn đang kích hoạt", value=eng.use_guidance, disabled=busy, key=f"gd-{eng.ns}",
+                                           help="tắt = kho rỗng (R0); bật = gói đã duyệt + đóng gói + kích hoạt ở tab Cải tiến (R1)")
+            ga = E.guidance_active()
+            st.caption("Gói hướng dẫn: " + (f"{os.path.basename(ga['package'])} ({str(ga.get('approved_hash'))[:12]})"
+                                            if ga.get("package") else "chưa kích hoạt gói nào"))
+            st.caption(f"Chế độ {'cuộc gọi đang mở' if busy else 'cuộc gọi mới'}: **{eng.mode()}** — {E.MODE_LABEL[eng.mode()]}")
+            st.caption("Gói FAQ: không nạp (candidate chỉ khác gói hướng dẫn)")
+        else:
+            st.caption("Gói FAQ: " + (f"đang bật ({str(pkg.get('approved_hash'))[:12]})" if pkg.get("package") else "tắt"))
+        with st.expander("Thông tin hệ thống"):
+            st.caption(BOOT["label"])
+            st.caption(f"ARCH={BOOT['arch']} · PLANNER_VARIANT={BOOT['planner_variant']}")
+            if E.PROFILE_INFO.get("snapshot"):
+                st.caption(f"snapshot `{E.PROFILE_INFO['snapshot']}`")
+            if E.PROFILE_INFO.get("code"):
+                _c = E.PROFILE_INFO["code"]
+                st.caption(f"Code: freeze `{_c['freeze']}` · " + {"ok": f"khớp {_c['checked']} tệp", "mismatch": f"LỆCH {len(_c['bad'])} tệp",
+                                                                  "absent": "chưa kiểm (không có tệp freeze)", "none": "không khai báo"}[_c["status"]])
+            if BOOT.get("keys_present"):
+                st.caption("Key API: " + ", ".join(f"{k} {'có' if v else 'THIẾU'}" for k, v in BOOT["keys_present"].items()))
+            st.caption(f"namespace `{eng.ns}` · DB `{os.environ.get('DATABASE_URL')}`")
+            st.caption(f"Gói FAQ: `{os.path.relpath(pkg['package'], E.ROOT) if pkg.get('package') else '—'}` · hash {pkg.get('approved_hash')} "
+                       "— áp dụng cho cuộc gọi mở sau")
+            if st.button("Xoá bộ nhớ khách này", disabled=eng.sess is not None):
+                eng.reset()
+                st.success("đã xoá bộ nhớ + reset mock")
+        if st.button("Chuẩn bị dữ liệu UI để tải về", help="feedback, trace UI, bộ nhớ UI, kho duyệt FAQ — tải về trước khi phiên Kaggle tắt"):
+            st.session_state["ui_zip"] = E.export_ui_data()
+        if st.session_state.get("ui_zip"):
+            st.download_button("Tải ui_data.zip", st.session_state["ui_zip"], file_name="ui_data.zip", mime="application/zip")
+
+    tab_call, tab_demo, tab_mem, tab_metrics, tab_improve = st.tabs(["Cuộc gọi", "Demo C.6", "Bộ nhớ", "Chỉ số", "Cải tiến"])
+
+    with tab_call:
+        eng = get_engine()
+        can_call = BOOT["ok"] or E.PROFILE_INFO["profile"] not in E.B2_PROFILES
+        with st.expander("Thiết lập cuộc gọi", expanded=not eng.calls):
+            c1, c2, c3, c4 = st.columns(4)
+            phone = c1.text_input("SĐT khách (mô phỏng)", E.DEMO_PHONE)
+            channel = c2.selectbox("Kênh", E.CHANNELS)
+            day = c3.date_input("Ngày gọi", value=None, help="để trống = 2026-10-15 (reference_date của đề)")
+            ident = c4.text_input("Zalo/FB id (kênh chat)", "")
+        b1, b2, _ = st.columns([2, 2, 6])
+        if b1.button("Bắt đầu cuộc gọi mới", type="primary", disabled=not can_call):
+            eng.start_call(phone, channel, day.isoformat() if day else None, ident or None)
+        if b2.button("Kết thúc cuộc gọi", disabled=eng.sess is None):
+            with st.spinner("đang lưu phiên (chờ audit nền xong)…"):
+                eng.end_call()
+            st.success("đã lưu phiên vào bộ nhớ")
+        if eng.calls:
+            cur = eng.calls[-1]
+            left, right = st.columns([3, 2], gap="large")
+            with left:
+                st.markdown(f"**{cur['call']}** · {cur['date']} · {cur['channel']}" + ("" if eng.sess else " · đã kết thúc")
+                            + (f" · chế độ {cur['mode']}" if cur.get("mode") else ""))
+                for row in cur["turns"]:
+                    show_turn(eng, row)
+                if eng.sess:
+                    msg = st.chat_input("Khách nói…")
+                    if msg:
+                        eid = hashlib.sha1(f"{cur['session_id']}|{len(cur['turns'])}|{msg}".encode()).hexdigest()[:16]
+                        with st.spinner("agent đang trả lời…"):
+                            eng.say(msg, event_id=eid)
+                        st.rerun()
+            with right, st.container(border=True):
+                show_brief(cur["brief"])
+        else:
+            st.caption("Bấm “Bắt đầu cuộc gọi mới”. Gọi lần hai với cùng SĐT để thấy Call Brief.")
+
+    # ---------- Demo C.6 ----------
+    with tab_demo:
+        eng = get_engine()
+        st.markdown("Kịch bản đề bài C.6: **cuộc 1** tư vấn, báo giá + KM, hẹn hỏi người nhà → **cuộc 2** (3 ngày sau) "
+                    "nhận diện khách, Call Brief, không hỏi lại, chốt đơn → **cuộc 3** (M2) hỏi vận đơn.")
+        n = st.radio("Chạy tới cuộc", [1, 2, 3], index=1, horizontal=True)
+        if st.button("Chạy demo từ đầu", type="primary", disabled=eng.sess is not None):
+            with st.spinner("đang chạy…"):
+                eng.run_demo(upto=n)
+        for c in eng.calls:
+            st.markdown(f"---\n### {c['call']} · {c['date']}")
+            left, right = st.columns([3, 2], gap="large")
+            with left:
+                for row in c["turns"]:
+                    show_turn(eng, row, feedback=False)
+            with right, st.container(border=True):
+                show_brief(c["brief"], compact=True)
+
+    # ---------- Bộ nhớ: timeline theo ngày; bảng kỹ thuật khi cần ----------
+    with tab_mem:
+        eng = get_engine()
+        cid = eng.customer_id()
+        if not cid:
+            st.caption("Chưa có khách nào trong bộ nhớ này.")
+        else:
+            ev = eng.timeline(cid)
+            days = {}
+            for e in ev:
+                days.setdefault(e["date"] or "—", []).append(e)
+            for d, items in days.items():
+                with st.container(border=True):
+                    st.markdown(f"**{d}**")
+                    for e in items:
+                        det = e["detail"]
+                        if e["kind"] == "phiên":
+                            st.markdown(f"📞 {e['what']}")
+                            if det:
+                                st.caption(det)
+                        elif e["kind"] == "báo giá":
+                            st.markdown(f"💬 Báo giá {e['what']}: {money((det or {}).get('giá'))}"
+                                        + (f" · KM {det.get('KM')} (hết {det.get('KM hết hạn')})" if (det or {}).get("KM") else ""))
+                        elif e["kind"] == "hành động":
+                            st.markdown(f"✅ {e['what']} " + " · ".join(f"{k} {v}" for k, v in (det or {}).items())
+                                        + (" — **lỗi**" if e["status"] == "lỗi" else ""))
+                        elif e["what"] not in HIDE_SLOTS:
+                            old = e["status"].startswith("superseded")
+                            txt = f"{SLOT_LABEL.get(e['what'], e['what'])}: {show_val(e['what'], det)}"
+                            st.markdown(f"📝 ~~{txt}~~ (đã thay)" if old else f"📝 {txt}")
+            with st.expander("Bảng fact kỹ thuật (có nguồn, trạng thái, hết hạn)"):
+                kinds = st.multiselect("Hiện", ["phiên", "báo giá", "fact", "hành động"], default=["fact"])
+                only_cur = st.checkbox("Ẩn fact đã bị thay thế", value=False)
+                rows = [e for e in ev if e["kind"] in kinds and not (only_cur and e["status"].startswith("superseded"))]
+                st.dataframe([{"ngày": e["date"], "loại": e["kind"], "mục": e["what"],
+                               "nội dung": e["detail"] if isinstance(e["detail"], str) else json.dumps(e["detail"], ensure_ascii=False),
+                               "nguồn": e["source"], "trạng thái": e["status"]} for e in rows], width="stretch")
+
+    # ---------- Chỉ số ----------
+    with tab_metrics:
+        reps = E.reports()
+        if not reps:
+            st.caption("Chưa có report.json dưới runs/.")
+        else:
+            pick = st.selectbox("Report", range(len(reps)), format_func=lambda i: reps[i]["label"])
+            meta = reps[pick]
+            st.markdown(f"**Phiên bản:** {meta['version']} · **Bộ dữ liệu:** {meta['dataset']} · **Backend:** {meta['backend']} · "
+                        f"**Ngày đo:** {meta['measured']}")
+            if meta["version"] == "?":
+                st.warning("Report chưa gắn nhãn phiên bản — không dùng làm số hiện hành.")
+            rep = json.load(open(meta["path"], encoding="utf-8"))
+            st.markdown(f"{rep.get('n_scenarios')} kịch bản")
+            st.table([{"Chỉ số": t, "Baseline": b, "Hệ thống (full)": s} for t, b, s in E.metric_table(rep)])
+            fails = ((rep.get("system") or {}).get("task_success_rate") or {}).get("failures") or []
+            if fails:
+                with st.expander(f"{len(fails)} cuộc gọi trượt TSR"):
+                    st.table([{"scenario": f["scenario"], "call": f["call"], "ca khó": f.get("hard_case"),
+                               "lý do": "; ".join(f.get("reasons") or [])} for f in fails])
+
+    with tab_improve:
+        if E.CANDIDATE:
+            guidance_flow()
+            st.divider()
+            if st.checkbox("Xem luồng FAQ cũ (đã dừng mở rộng)", key="show_faq"):
+                faq_flow()
+        else:
             faq_flow()
-    else:
-        faq_flow()
+
+    return tab_call, tab_metrics, rep if reps else None
+
+
+if __name__ == "__main__":
+    st.set_page_config(page_title="SUDO CODE · Telesale agent", layout="wide")
+    render_workspace()

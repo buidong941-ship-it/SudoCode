@@ -52,7 +52,7 @@ def health(url, timeout=10):
         return False
 
 
-def main():
+def main(app="ui/app.py", *options):
     pw = secrets.token_urlsafe(18) if SELFTEST else kaggle_secret("UI_PASSWORD")
     if not pw or len(pw) < 8:
         sys.exit("thiếu UI_PASSWORD (≥ 8 ký tự) trong Kaggle Secrets — không mở UI ra ngoài khi không có mật khẩu")
@@ -72,7 +72,7 @@ def main():
                    "RUN_PROFILE": "kaggle", "RAG_MODE": "bm25", "TOOL_TRANSPORT": "direct", "PYTHONIOENCODING": "utf-8"})
     ui_env.pop("UI_QWEN", None)                               # Qwen có trên máy → đúng cấu hình đo
     ui_log = "/kaggle/working/streamlit.log"
-    st = subprocess.Popen([sys.executable, "-m", "streamlit", "run", "ui/app.py", "--server.port", str(UI_PORT),
+    st = subprocess.Popen([sys.executable, "-m", "streamlit", "run", app, *options, "--server.port", str(UI_PORT),
                            "--server.address", "127.0.0.1", "--server.headless", "true", "--browser.gatherUsageStats", "false"],
                           cwd=ROOT, env=ui_env, stdout=open(ui_log, "w"), stderr=subprocess.STDOUT)
     local = f"http://127.0.0.1:{UI_PORT}"
