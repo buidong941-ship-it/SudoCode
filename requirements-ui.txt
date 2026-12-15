@@ -1,3 +1,4 @@
-# Chỉ cho giao diện demo (ui/app.py) — tách khỏi requirements.txt của core
--r requirements.txt
-streamlit>=1.46
+# Dashboard Streamlit (ui/dashboard.py), mặc định dùng SQLite
+-r requirements-core.txt
+streamlit>=1.50
+altair

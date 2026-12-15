@@ -3,7 +3,8 @@
 #   RUN_PROFILE=kaggle bash scripts/setup_env.sh          # Kaggle: cài vào python hệ thống (đã có torch CUDA)
 #   RUN_PROFILE=server bash scripts/setup_env.sh          # server: nên kích hoạt venv của harness trước (source .venv/bin/activate)
 # Biến:
-#   SETUP_HARNESS=1   cài requirements.txt + sentence-transformers (RAG) + faster-whisper (ASR) cho python đang dùng
+#   SETUP_HARNESS=1   cài agent + RAG + ASR cho python đang dùng
+#   SETUP_LAYA=0      bỏ cả SDK và checkpoint Laya
 #   SETUP_VLLM=1      tạo venv riêng $VLLM_VENV và cài $VLLM_SPEC — tách khỏi harness để torch/transformers không đụng nhau
 #   VLLM_SPEC         mặc định "vllm==0.9.2 transformers>=4.51,<4.54" (có Qwen3 + AWQ; trên T4 tự dùng engine V0 vì T4 là
 #                     compute 7.5). Ghim transformers: bản ≥ 4.54 đã có config "aimv2" trùng tên vLLM 0.9.2 đăng ký → vLLM
@@ -20,7 +21,14 @@ PIP_ARGS=(-q); [ -n "${PIP_INDEX:-}" ] && PIP_ARGS+=(-i "$PIP_INDEX")
 
 if [ "$SETUP_HARNESS" = 1 ]; then
   echo "[setup] harness: $(python --version 2>&1) ($(command -v python))"
-  python -m pip install "${PIP_ARGS[@]}" -r requirements.txt sentence-transformers numpy faster-whisper gdown
+  deps=(-r requirements.txt)
+  if [ "${SETUP_LAYA:-1}" = 0 ]; then
+    deps=(-r requirements-core.txt)
+    if [[ "${DATABASE_URL:-}" == postgres* || "${RAG_STORE:-}" == pgvector ]]; then
+      deps+=(-r requirements-postgres.txt)
+    fi
+  fi
+  python -m pip install "${PIP_ARGS[@]}" "${deps[@]}" sentence-transformers numpy faster-whisper gdown
   python -c "import torch; print('[setup] torch', torch.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.device_count(), 'GPU')" || true
   # model embedding (mặc định bge-m3): harness chỉ nạp model ĐÃ có trên máy (rag.py, local_files_only) — máy mới chưa tải thì
   # RAG âm thầm lùi về BM25 và số liệu không so được với lần đo bằng bge-m3 → tải một lần ở đây

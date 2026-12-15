@@ -1,0 +1,7 @@
+# Agent B2, SQLite, MCP và NER
+sqlalchemy>=2.0
+openai>=1.40
+typesafe-sdk>=0.7
+mcp>=1.20,<2
+transformers
+torch
