@@ -28,8 +28,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build", "kaggle")
 EXCLUDE_DIRS = {".git", ".claude", ".agents", ".codex", ".aws", "venv", ".venv", ".vllm-venv", "data", "runs", "dataset", "_upload", "_download", "build", "__pycache__",
-                ".pytest_cache", ".mypy_cache", ".idea", ".vscode", "asr/audio"}
-EXCLUDE_FILES = {".env", "kaggle.json", "credentials.json"}
+                ".pytest_cache", ".mypy_cache", ".idea", ".vscode", "asr/audio", "graphify-out", "ui/runtime", "improve/runtime", "improve/feedback"}
+EXCLUDE_FILES = {".env", "kaggle.json", "credentials.json", "secrets.toml", "token.json"}
 DATASET_SLUG = "sudocode-repo"
 ACCEL = {"T4": "NvidiaTeslaT4", "P100": "NvidiaTeslaP100", "none": None}
 
@@ -86,9 +86,13 @@ def pack(dst, extra=None):
         rel = ti.name[len("repo/"):] if ti.name.startswith("repo/") else ""
         parts = rel.split("/") if rel else []
         prefixes = {"/".join(parts[:i + 1]) for i in range(len(parts))}
+        if rel in {"feedback.json", "report.json", "output"} or rel.endswith(".pptx"):
+            return None
         if prefixes & EXCLUDE_DIRS or set(parts) & EXCLUDE_DIRS:
             return None
-        if parts and (parts[-1] in EXCLUDE_FILES or parts[-1].endswith((".pyc", ".db", ".sqlite"))):
+        if parts and parts[-1].startswith(".env.") and not parts[-1].endswith(".example"):
+            return None
+        if parts and (parts[-1] in EXCLUDE_FILES or parts[-1].endswith((".pyc", ".db", ".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".sqlite-wal", ".sqlite-shm"))):
             return None
         return ti
     import io

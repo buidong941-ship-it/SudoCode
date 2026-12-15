@@ -3,6 +3,9 @@ __pycache__/
 .env
 data/
 report.json
+/feedback.json
+/output/
+/*.pptx
 venv/
 .venv/
 build/
@@ -19,8 +22,7 @@ datagen/function_probe/
 # Benchmark BTC-like sinh bởi datagen/generate_btc_like_benchmark.py (raw/, final/, review, validate)
 datagen/out*/
 datagen/function_probe/scenarios/
-# Gói đẩy lên Kaggle (scripts/kaggle_job.py) và venv vLLM
-build/
+# Venv vLLM
 .vllm-venv/
 kaggle.json
 BUILD_INFO.json
@@ -70,7 +72,9 @@ out_v3/
 
 # Snapshot thử nghiệm và kiểm thử phát triển lưu local.
 /candidates/
-/tests/
+/tests/*
+!/tests/ui_dashboard_check.py
+!/tests/ui_v2_check.py
 # Bản sao lưu cục bộ
 *.bak
 
