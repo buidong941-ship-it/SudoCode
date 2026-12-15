@@ -2,3 +2,4 @@
 -r requirements-core.txt
 streamlit>=1.50
 altair
+faster-whisper>=1.0      # ô "Lời khách từ audio" trong ui/dashboard.py (CPU, model small int8)
