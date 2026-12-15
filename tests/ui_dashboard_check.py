@@ -1,5 +1,8 @@
 """Kiểm dashboard trên Kaggle CPU: mật khẩu, rerun cuộc gọi, feedback và biểu đồ report thiếu baseline."""
+import io
 import json
+import wave
+from types import SimpleNamespace
 import os
 from pathlib import Path
 import sys
@@ -45,6 +48,25 @@ assert len(feedback) == 1 and feedback[0]["rating"] == -1 and feedback[0]["by"] 
 button(app, "Kết thúc cuộc gọi").click().run()
 button(app, "Bắt đầu cuộc gọi mới").click().run()
 assert not app.exception and any("Call Brief" in heading.value for heading in app.subheader)
+# Exercise the real WAV decoder and editor without downloading model weights.
+clip = io.BytesIO()
+with wave.open(clip, "wb") as wav:
+    wav.setparams((1, 2, 16000, 0, "NONE", "NONE"))
+    wav.writeframes(bytes(32000))
+with patch("streamlit.delta_generator.DeltaGenerator.file_uploader", return_value=clip), \
+        patch("faster_whisper.WhisperModel") as model:
+    transcribe = model.return_value.transcribe
+    transcribe.return_value = ([SimpleNamespace(text="Chào em")], SimpleNamespace(duration=1))
+    app.run()
+    button(app, "Nhận dạng giọng nói").click().run()
+    assert not app.exception and transcribe.call_args.args[0].size == 16000
+    editor = next(area for area in app.text_area if area.label == "Lời khách đã nhận dạng")
+    assert editor.value == "Chào em"
+    editor.set_value("Anh muốn hỏi giá AirPure Y").run()
+    button(app, "Gửi thành 1 lượt").click().run()
+    assert not app.exception and len(app.chat_message) >= 2
+    assert any("Anh muốn hỏi giá AirPure Y" in item.value for item in app.markdown)
+print("PASS: WAV decoding, transcript edit and send with mocked Whisper")
 button(app, "Kết thúc cuộc gọi").click().run()
 print("PASS: password, five tabs, chat reruns, feedback and returning-customer brief")
 
