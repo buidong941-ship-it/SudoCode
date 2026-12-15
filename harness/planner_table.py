@@ -19,6 +19,7 @@ from concurrent.futures import Future
 from core.config import settings
 from core.llm.deepseek import usage_stage
 from harness.lexicon import rx as lexrx
+from harness.tools import find_by_model_token
 
 MODES = {"add", "terminal", "rewrite_intent", "handler"}
 # handler không tạo / sửa / xóa đơn, không xóa bộ nhớ, không đặt lịch → dòng do người duyệt (origin=approved) chỉ được dùng nhóm này
@@ -1128,7 +1129,7 @@ def _prepare(c):
         base = mentioned or ([s.focus] if s.focus else [])
         mentioned = [A.FILTER_OF.get(A.mt._parent(x)[0]["sku"], x) for x in base]
     c.mentioned = mentioned
-    c.alt = None if mentioned else (A.find_by_model_token(text, s.focus) if s.focus else None)
+    c.alt = None if mentioned else (find_by_model_token(text, s.focus) if s.focus else None)
     sents = [x for x in re.split(r"(?<=[.!?])\s+", text.strip()) if x]
     last = A.fold(sents[-1]) if sents else f
     asking = sents[-1].rstrip().endswith("?") if sents else False
