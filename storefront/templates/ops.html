@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#15382c">
+  <title>Trung tâm vận hành · SudoCode</title>
+  <link rel="stylesheet" href="/static/ops.css">
+  <script src="/static/ops.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Chuyển đến nội dung</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5m-9 5v10M7 5l10 6"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m0 3a5 5 0 0 1 4 5"/></symbol>
+ <symbol id="i-audit" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 8m1-13v5h-5"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+ <symbol id="i-contact" viewBox="0 0 24 24"><path d="M5 4h3l2 5-2 2c1 2 3 4 5 5l2-2 5 2v3c0 2-2 3-4 2C10 19 5 14 3 8c-1-2 0-4 2-4Z"/></symbol>
+ <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="brand-wrap"><a class="brand" href="/" aria-label="Trang chủ SudoCode"><b class="monogram" aria-hidden="true">S</b><span>SudoCode</span></a><span class="workspace-mark">VẬN HÀNH</span></div>
+  <div class="top-actions"><a class="backshop" href="/"><svg><use href="#i-arrow"/></svg>Cửa hàng</a><span class="account-chip" id="who">Đang xác thực</span></div>
+</header>
+<div class="layout">
+ <aside id="sidebar" hidden>
+  <button type="button" id="nav-toggle" class="mobile-nav" aria-controls="nav" aria-expanded="false"><svg><use href="#i-menu"/></svg>Điều hướng</button>
+  <div class="side-nav" id="nav">
+   <p class="eyebrow">Không gian làm việc</p>
+   <nav aria-label="Khu vực vận hành" id="tabs"></nav>
+   <div class="aside-note"><span class="live-dot"></span><div><strong>Quyền theo tài khoản</strong><small id="scope-note"></small></div></div>
+  </div>
+ </aside>
+ <main id="content" tabindex="-1">
+  <div id="gate" class="gate" role="status">Đang xác minh phiên đăng nhập…</div>
+  <div id="workspace" hidden>
+   <div class="page-head"><div><p class="eyebrow" id="crumb">Trung tâm vận hành</p><h1 id="title">Đơn hàng</h1><p class="sub" id="desc"></p></div><button id="refresh" type="button" class="btn ghost"><svg><use href="#i-refresh"/></svg>Làm mới</button></div>
+   <div id="notice" role="status" aria-live="polite" hidden></div>
+   <section id="summary" class="metrics" aria-label="Tổng quan"></section>
+   <section class="sheet" aria-label="Danh sách">
+    <header class="sheet-head"><div><p class="eyebrow" id="section-kicker">Vận hành</p><h2 id="sheet-title">Danh sách đơn</h2></div><div id="toolbar-actions"></div></header>
+    <div class="filters" id="filters"></div>
+    <div id="data" class="data"></div>
+   </section>
+  </div>
+ </main>
+</div>
+<dialog id="editor" aria-labelledby="dialog-title"><div class="dialog-pad"><div class="dialog-head"><div><p class="eyebrow" id="dialog-type">Chi tiết</p><h2 id="dialog-title"></h2></div><button type="button" class="close" id="dialog-close" aria-label="Đóng">×</button></div><div id="dialog-body"></div><div id="dialog-error" role="alert" hidden></div></div></dialog>
+</body></html>
