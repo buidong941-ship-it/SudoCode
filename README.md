@@ -1,6 +1,27 @@
 # SUDO CODE 2026 | Harness Agent Call Center và Sudo Market
 
-**Harness Agent Call Center** là agent telesale tiếng Việt có bộ nhớ xuyên phiên và đa kênh. Khi khách gọi lại, agent nhận diện khách qua SĐT hoặc định danh kênh, nạp Call Brief rồi tiếp tục hội thoại mà không hỏi lại thông tin đã có. Công cụ nghiệp vụ và bộ nhớ chạy qua hai MCP server. Repo có bộ đánh giá Full so với Baseline không đọc bộ nhớ, ASR local cho file ghi âm và dashboard Streamlit.
+SudoCode gồm hai ứng dụng demo cho tư vấn bán hàng tiếng Việt: **Sudo Market** để thử luồng mua hàng trên web, và **Harness Agent Call Center** để đánh giá trợ lý có bộ nhớ giữa các cuộc gọi.
+
+## Xem demo Sudo Market
+
+Hỏi chat về máy lọc không khí, mở thẻ **AirPure Y**, thêm vào giỏ và xác nhận đơn COD. Khi nhân viên cập nhật đơn, khách xem được trạng thái mới trong tài khoản.
+
+[![Ảnh Sudo Market: chat hiển thị thẻ AirPure Y; bấm để mở video demo](docs/media/sudomarket-chat.webp)](docs/media/sudomarket-demo.mp4)
+
+[**Xem video demo (MP4)**](docs/media/sudomarket-demo.mp4) · [Chạy trên máy](#chạy-nhanh-sudo-market) · [Phạm vi kiểm thử](storefront/VALIDATION.md) · [GitHub Actions](https://github.com/buidong941-ship-it/SudoCode/actions/workflows/ci.yml)
+
+Giọng thuyết minh tổng hợp bằng Piper TTS, giọng tiếng Việt vais1000; dữ liệu huấn luyện VAIS-1000 (CC BY 4.0, theo [model card](https://huggingface.co/rhasspy/piper-voices/blob/3d796cc2f2c884b3517c527507e084f7bb245aea/vi/vi_VN/vais1000/medium/MODEL_CARD)).
+
+<details>
+<summary>Xem ảnh luồng xử lý đơn</summary>
+
+![Ảnh giao diện Sudo Market trong luồng mua và xử lý đơn](docs/media/sudomarket-flow.webp)
+
+</details>
+
+**Phạm vi demo:** Sudo Market chạy cục bộ; chat mặc định tra catalog BTC ngoại tuyến, không cần GPU hay khóa LLM. COD và phiếu hỗ trợ chỉ là dữ liệu mô phỏng, không phát sinh thanh toán, giao hàng hay cuộc gọi thật.
+
+**Harness Agent Call Center** là bản nộp riêng, có bộ nhớ xuyên phiên qua Call Brief, công cụ nghiệp vụ qua MCP, ASR cho file ghi âm và dashboard Streamlit. Trên 86 kịch bản test nội bộ của Harness (R0), cấu hình có đọc bộ nhớ đạt **67/86 kịch bản**, so với **50/86** ở baseline không đọc bộ nhớ. [Xem báo cáo Harness](docs/BAO-CAO.md#2-full-so-với-baseline-r0). Đây không phải kết quả của Sudo Market.
 
 ## Chạy nhanh Sudo Market
 
