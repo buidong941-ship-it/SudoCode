@@ -1,13 +1,40 @@
-# Kiến trúc hệ thống: Harness Agent Call Center (Vòng 1)
+# Kiến trúc SudoCode: Harness Agent Call Center và Sudo Market
 
-Tài liệu mô tả cấu hình đã dùng cho số liệu trong báo cáo (`ARCH=target`, `PLANNER_VARIANT=b2_jev`, `B2_TWO_TIER=1`; cờ đầy đủ ở [.env.example](../.env.example)). Mọi định dạng vào/ra bám theo `schemas/` của BTC: `trace_log`, `call_brief`, `handoff_brief`, `tools`. 
+Các mục đánh số mô tả kiến trúc Harness Agent Call Center dùng để đo số liệu trong báo cáo (`ARCH=target`, `PLANNER_VARIANT=b2_jev`, `B2_TWO_TIER=1`; cờ đầy đủ ở [.env.example](../.env.example)). Mọi định dạng vào/ra bám theo `schemas/` của BTC: `trace_log`, `call_brief`, `handoff_brief`, `tools`.
+
+## Sudo Market: luồng cửa hàng riêng
+
+[Storefront Flask](../storefront/README.md) là lớp giao diện và nghiệp vụ mới chạy bằng `python -m storefront`. Sơ đồ Harness/CallSession ở mục 1 mô tả dashboard Streamlit gốc.
+
+```mermaid
+flowchart LR
+  UI["Trình duyệt: cửa hàng, chat, vận hành"] --> WEB["Flask: giao diện và API"]
+  WEB --> AUTH["Phiên đăng nhập, kiểm tra vai trò và sở hữu"]
+  AUTH --> STORE["Catalog, giỏ, báo giá, xác nhận COD, hỗ trợ"]
+  AUTH --> CHAT["Adapter chat: mặc định offline"]
+  CHAT -->|"Đọc sản phẩm, giá, tồn và đơn của khách"| STORE
+  STORE --> DB[("SQLite riêng của cửa hàng")]
+  BTC["Dữ liệu và quy tắc giá BTC gốc"] -->|"Nạp dữ liệu mẫu và đọc quy tắc"| STORE
+```
+
+| Vai trò | Phạm vi |
+| --- | --- |
+| Khách vãng lai | Xem catalog, dùng giỏ và hỏi chat về sản phẩm. |
+| Khách đăng nhập | Xác nhận đơn COD và xem đơn/phiếu của mình. |
+| Nhân viên | Xem hàng đợi ở `/staff`, nhận việc và xử lý đơn/phiếu trong phạm vi được giao. |
+| Quản trị viên | Dùng `/admin` để quản lý sản phẩm, giá, tồn kho, bật/tắt khuyến mãi, cấp quyền và xem nhật ký. |
+
+- **Đặt hàng:** chat trả thẻ có ảnh, link theo SKU và nút thêm vào giỏ chung. Khách xem báo giá tại `/checkout` rồi tự xác nhận COD. Máy chủ kiểm lại báo giá và tồn kho; gửi lại cùng mã xác nhận không tạo thêm đơn.
+- **Tư vấn và hỗ trợ:** adapter mặc định dùng quy tắc và catalog, có thể cấu hình DeepSeek hoặc Qwen riêng. Chat không ghi đơn qua công cụ CRM gốc. Yêu cầu gọi lại và chuyển nhân viên chỉ tạo phiếu sau khi khách xác nhận; đổi/trả được tiếp nhận để nhân viên xử lý. Bản demo không tự gọi điện, nhắn tin, hoàn tiền, thanh toán hay giao hàng thật.
+- **Tách luồng dữ liệu:** cửa hàng lưu tài khoản, giỏ, đơn và phiếu trong SQLite riêng. Harness vẫn dùng MCP, Call Brief, ASR và bộ đánh giá BTC như các mục dưới. Xem [phạm vi kiểm thử storefront](../storefront/VALIDATION.md).
+
 ## 1. Sơ đồ hệ thống
 
 ```mermaid
 flowchart LR
   subgraph IN[Đầu vào]
     SC[Kịch bản JSON<br/>bộ test / bộ của nhóm]
-    UI[Web UI chat]
+    UI[Dashboard chat Streamlit của harness]
     AU[File ghi âm]
   end
   AU --> ASR[ASR local<br/>faster-whisper + ITN] --> PER

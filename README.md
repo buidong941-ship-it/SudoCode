@@ -1,6 +1,21 @@
-# Harness Agent Call Center | SUDO CODE 2026
+# SUDO CODE 2026 | Harness Agent Call Center và Sudo Market
 
-Agent telesale tiếng Việt có bộ nhớ xuyên phiên và đa kênh. Khi khách gọi lại, agent nhận diện khách qua SĐT hoặc định danh kênh, nạp Call Brief rồi tiếp tục hội thoại mà không hỏi lại thông tin đã có. Công cụ nghiệp vụ và bộ nhớ chạy qua hai MCP server. Repo có bộ đánh giá Full so với Baseline không đọc bộ nhớ, ASR local cho file ghi âm và web demo.
+**Harness Agent Call Center** là agent telesale tiếng Việt có bộ nhớ xuyên phiên và đa kênh. Khi khách gọi lại, agent nhận diện khách qua SĐT hoặc định danh kênh, nạp Call Brief rồi tiếp tục hội thoại mà không hỏi lại thông tin đã có. Công cụ nghiệp vụ và bộ nhớ chạy qua hai MCP server. Repo có bộ đánh giá Full so với Baseline không đọc bộ nhớ, ASR local cho file ghi âm và dashboard Streamlit.
+
+## Chạy nhanh Sudo Market
+
+Sudo Market là cửa hàng demo Flask/SQLite riêng. Khách có thể tìm sản phẩm BTC, nhận gợi ý từ chat, thêm vào giỏ, xác nhận đơn COD và xem trạng thái đơn. Nhân viên và quản trị viên đăng nhập bằng tài khoản riêng để vận hành cửa hàng.
+
+Tại thư mục gốc repo, dùng Python 3.10 trở lên trong môi trường ảo đã kích hoạt:
+
+```bash
+python -m pip install -r storefront/requirements.txt
+python -m storefront
+```
+
+Mở <http://127.0.0.1:5050>. Chat mặc định chạy offline theo catalog, không cần GPU hay khóa LLM. Đơn COD và phiếu hỗ trợ chỉ lưu trong môi trường demo, không thanh toán, giao hàng hay gọi điện thật. Xem [hướng dẫn Sudo Market](storefront/README.md) để khởi tạo tài khoản nhân viên và quản trị viên trước lần chạy đầu, và [phạm vi kiểm thử](storefront/VALIDATION.md) để biết những gì đã được kiểm chứng.
+
+**Nếu muốn chạy agent/harness gốc hoặc dashboard Streamlit:** dùng hướng dẫn bên dưới, không dùng lệnh chạy storefront. Các cấu hình mô hình, số liệu và hướng dẫn Kaggle bên dưới thuộc bản nộp Harness Agent Call Center.
 
 ## 1. Bản nộp
 
@@ -48,6 +63,7 @@ Chọn bộ phụ thuộc theo nhu cầu. Dùng `python -m pip install -r <tên-
 | Mục đích | File |
 | --- | --- |
 | Agent B2, SQLite, MCP, NER | `requirements-core.txt` |
+| Sudo Market (Flask/SQLite, chat offline mặc định) | `storefront/requirements.txt` |
 | Dashboard Streamlit, đã gồm core | `requirements-ui.txt` |
 | Bổ sung PostgreSQL hoặc pgvector cho core hay UI | `requirements-postgres.txt` |
 | Agent đầy đủ gồm core, PostgreSQL và router Laya | `requirements.txt` |

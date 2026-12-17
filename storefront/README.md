@@ -1,6 +1,6 @@
 # Sudo Market · cửa hàng BTC và tư vấn trong lúc mua
 
-Đây là một ứng dụng Flask/SQLite riêng của SudoCode. Không thay thế UI Streamlit, không sửa dữ liệu gốc của BTC và không dùng chung dữ liệu người mua với CRM mẫu. Dùng cho demo trên máy cá nhân hoặc môi trường thử nghiệm cô lập. Không có giao dịch thanh toán/đơn vận chuyển thật.
+Đây là một ứng dụng Flask/SQLite riêng của SudoCode. Không thay thế [web demo Streamlit của agent gốc](../README.md#6-web-demo), không sửa dữ liệu gốc của BTC và không dùng chung dữ liệu người mua với CRM mẫu. Dùng cho demo trên máy cá nhân hoặc môi trường thử nghiệm cô lập. Không có giao dịch thanh toán/đơn vận chuyển thật.
 
 ## Chạy trên Windows (PowerShell)
 
@@ -12,11 +12,11 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m storefront
 ```
 
-Mở **http://127.0.0.1:5050**. Python có thể ở lệnh `python` thay vì `py`. Đổi cổng: `python -m storefront --port 5060`. Nếu phát triển trên macOS/Linux, tạo venv bằng `python3 -m venv .venv`, sau đó chạy `.venv/bin/python` tương ứng. Tắt bằng Ctrl+C. Chạy lại cùng thư mục sẽ giữ nguyên tài khoản, giỏ và đơn.
+Mở **http://127.0.0.1:5050**. Nếu không có lệnh `py`, dùng `python -m venv .venv` ở bước đầu. Đổi cổng: `.\.venv\Scripts\python.exe -m storefront --port 5060`. Nếu phát triển trên macOS/Linux, tạo venv bằng `python3 -m venv .venv`, sau đó chạy `.venv/bin/python` tương ứng. Tắt bằng Ctrl+C. Chạy lại cùng thư mục sẽ giữ nguyên tài khoản, giỏ và đơn.
 
 ### Khởi tạo admin, nhân viên
 
-Mặc định **không có mật khẩu quản trị mẫu**. Nếu cần các màn vận hành, trước **lần chạy đầu tiên** hãy tạo hai bộ thông tin đăng nhập trong cửa sổ PowerShell này. Chọn **hai email khác nhau** và mật khẩu riêng (ít nhất 8 ký tự). Dùng tài khoản thử nghiệm, tuyệt đối không dùng mật khẩu thật ở nơi khác:
+Mặc định **không có mật khẩu quản trị mẫu**. Nếu cần các màn vận hành, đặt hai bộ thông tin đăng nhập trong PowerShell **trước khi tạo cơ sở dữ liệu lần đầu**. Làm bước này trước khi khởi động để ứng dụng nhận biến môi trường khi tải. Chọn **hai email khác nhau** và mật khẩu riêng (ít nhất 8 ký tự). Dùng tài khoản thử nghiệm, tuyệt đối không dùng mật khẩu thật ở nơi khác:
 
 ```powershell
 $adm = Get-Credential -Message 'Tạo admin demo — nhập email và mật khẩu mới'
@@ -28,7 +28,7 @@ $env:STOREFRONT_STAFF_PASSWORD = $staff.GetNetworkCredential().Password
 .\.venv\Scripts\python.exe -m storefront
 ```
 
-Các biến trên chỉ dùng khởi tạo database mới. Nếu đã chạy lần đầu mà chưa cấu hình, dùng một DB mới bằng `$env:STOREFRONT_DB = "$PWD\demo-moi.sqlite3"` rồi khởi động lại; không xoá dữ liệu cũ. Không commit file dữ liệu, mật khẩu hay khóa phiên. Đăng nhập ở `/account`, vào `/staff` hoặc `/admin`. Dùng cửa sổ riêng tư/browser khác để demo đồng thời hai vai trò. Khách hàng tự tạo tài khoản ở giao diện.
+Các biến trên chỉ được dùng khi cơ sở dữ liệu được khởi tạo, ở lần đầu cửa hàng truy cập dữ liệu (ví dụ khi trang chủ tải giỏ hoặc danh mục). Nếu DB đã được khởi tạo mà chưa cấu hình hai tài khoản này, chọn một DB mới bằng `$env:STOREFRONT_DB = "$PWD\demo-moi.sqlite3"` rồi khởi động lại; không xoá dữ liệu cũ. Không commit file dữ liệu, mật khẩu hay khóa phiên. Đăng nhập ở `/account`, vào `/staff` hoặc `/admin`. Dùng cửa sổ riêng tư/browser khác để demo đồng thời hai vai trò. Khách hàng tự tạo tài khoản ở giao diện.
 
 ## Demo đề xuất
 
@@ -52,13 +52,13 @@ Tại thư mục gốc sau khi cài dependencies:
 .\.venv\Scripts\python.exe eval/mock_tools.py --selftest
 ```
 
-Bộ kiểm thử storefront dùng database tạm mỗi lần chạy. Các bộ kiểm thử của harness AI gốc vẫn vận hành độc lập; xem README gốc của SudoCode cho dependencies và cách chạy.
+Bộ kiểm thử storefront dùng database tạm mỗi lần chạy. Các bộ kiểm thử của harness AI gốc vẫn vận hành độc lập; xem [README gốc của SudoCode](../README.md) để cài và chạy riêng. Xem [kết quả và phạm vi kiểm thử Storefront](VALIDATION.md).
 
 ### Chat và giới hạn bản demo
 
 Web tái sử dụng bộ định tuyến, chuẩn hoá tiếng Việt, tìm SKU, bộ sinh phản hồi và guardrail của repo gốc trong một adapter riêng. Mặc định chat chạy **offline theo quy tắc/catalog**, không giả làm phiên LLM trực tuyến; ảnh minh họa theo nhóm sản phẩm được gắn nhãn. Giá, giỏ và đơn dùng cùng dữ liệu với UI. Chat không gọi trực tiếp các lệnh ghi của CRM demo: khách thêm giỏ bằng nút và tự xem/xác nhận báo giá COD. Yêu cầu gọi lại/chuyển nhân viên được lưu thành phiếu sau khi khách xác nhận; nhân viên nhận và đánh dấu xử lý trong khu vận hành. Ứng dụng không tự gọi điện hoặc nhắn người thật. Yêu cầu đổi trả được tiếp nhận, không tự hoàn tiền hay vận chuyển. Web không thay đổi chế độ ASR, trí nhớ cuộc gọi của UI Streamlit hoặc tập đánh giá BTC.
 
-Để thử LLM đã cấu hình sẵn trong SudoCode, chọn `STOREFRONT_CHAT_BACKEND=deepseek` hoặc `qwen` và cấu hình provider/dependencies theo README gốc. Không gửi tin nhắn thô, địa chỉ hay số điện thoại mua hàng cho generator; khi provider không khả dụng, adapter quay về trả lời catalog. Kiểm thử mặc định không cần key, **không xác nhận chất lượng LLM trực tuyến**.
+Để thử LLM đã cấu hình sẵn trong SudoCode, chọn `STOREFRONT_CHAT_BACKEND=deepseek` hoặc `qwen` và cấu hình provider/dependencies theo [README gốc](../README.md). Không gửi tin nhắn thô, địa chỉ hay số điện thoại mua hàng cho generator; khi provider không khả dụng, adapter quay về trả lời catalog. Kiểm thử mặc định không cần key, **không xác nhận chất lượng LLM trực tuyến**.
 
 ### Kiểm thử trình duyệt (tuỳ chọn)
 
