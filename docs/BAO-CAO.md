@@ -2,6 +2,8 @@
 
 Báo cáo trình bày kết quả của cấu hình nộp trên hai bộ dữ liệu của nhóm: so sánh Full với Baseline không bộ nhớ, kết quả trước và sau một vòng cải tiến (R0 → R1), phân tích các ca hệ thống làm sai, và kết quả ASR.
 
+> **Phạm vi:** Các phép đo và kết luận dưới đây thuộc bản nộp Harness Agent Call Center (Full/Baseline, R0/R1 và ASR). Chúng không đo Sudo Market (storefront Flask/SQLite). Kết quả và giới hạn của bản demo cửa hàng được ghi riêng trong [phạm vi kiểm thử storefront](../storefront/VALIDATION.md).
+
 **Cấu hình đo:** prompt bộ hiểu đầy đủ trong `harness/understanding.py` (sha256 lúc đo `4d96d4e7…` với file CRLF; clone trên Linux dùng LF nên ra `b5a82380…`, nội dung prompt như nhau), `ARCH=target`, `PLANNER_VARIANT=b2_jev`, `B2_TWO_TIER=1`; cờ đầy đủ trong [.env.example](../.env.example) và `profiles/kaggle.env`. Mọi lần chạy dùng Kaggle GPU T4 x2, cùng model và tham số. Cách chạy lại: [README](../README.md) mục 5.
 
 ## 1. Phạm vi và cách đo
