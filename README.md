@@ -6,16 +6,24 @@ SudoCode gồm hai ứng dụng demo cho tư vấn bán hàng tiếng Việt: **
 
 Hỏi chat về máy lọc không khí, mở thẻ **AirPure Y**, thêm vào giỏ và xác nhận đơn COD. Khi nhân viên cập nhật đơn, khách xem được trạng thái mới trong tài khoản.
 
-[![Ảnh Sudo Market: chat hiển thị thẻ AirPure Y; bấm để mở video demo](docs/media/sudomarket-chat.webp)](docs/media/sudomarket-demo.mp4)
+| 1. Duyệt danh mục | 2. Hỏi trợ lý và xem thẻ gợi ý |
+| --- | --- |
+| [![Trang chủ Sudo Market với thanh tìm sản phẩm và danh mục](docs/media/sudomarket-home-v2.webp)](docs/media/sudomarket-home-v2.webp) | [![Trợ lý Sudo Market gợi ý sản phẩm bằng thẻ có ảnh và liên kết chi tiết](docs/media/sudomarket-chat-v2.webp)](docs/media/sudomarket-chat-v2.webp) |
 
-[**Xem video demo (MP4)**](docs/media/sudomarket-demo.mp4) · [Chạy trên máy](#chạy-nhanh-sudo-market) · [Phạm vi kiểm thử](storefront/VALIDATION.md) · [GitHub Actions](https://github.com/buidong941-ship-it/SudoCode/actions/workflows/ci.yml)
+Hai ảnh trên chụp giao diện hiện tại, dùng danh mục BTC và dữ liệu demo. Cách đặt tìm kiếm trước rồi thu hẹp kết quả tham khảo [hướng dẫn tìm sản phẩm của Shopee](https://help.shopee.vn/portal/4/article/79283); lối duyệt theo ngành hàng tham khảo [danh mục trên Lazada Việt Nam](https://www.lazada.vn/). Bộ lọc còn hàng lấy cảm hứng từ [cách thu hẹp kết quả theo tình trạng hàng của Amazon Business](https://docs.business.amazon.com/docs/refining-search-results).
 
-Giọng thuyết minh tổng hợp bằng Piper TTS, giọng tiếng Việt vais1000; dữ liệu huấn luyện VAIS-1000 (CC BY 4.0, theo [model card](https://huggingface.co/rhasspy/piper-voices/blob/3d796cc2f2c884b3517c527507e084f7bb245aea/vi/vi_VN/vais1000/medium/MODEL_CARD)).
+[Chạy trên máy](#chạy-nhanh-sudo-market) · [Phạm vi kiểm thử](storefront/VALIDATION.md) · [GitHub Actions](https://github.com/buidong941-ship-it/SudoCode/actions/workflows/ci.yml)
 
 <details>
-<summary>Xem ảnh luồng xử lý đơn</summary>
+<summary>Video và ảnh luồng mua ở giao diện trước</summary>
 
-![Ảnh giao diện Sudo Market trong luồng mua và xử lý đơn](docs/media/sudomarket-flow.webp)
+[**Mở video demo giao diện trước (MP4)**](docs/media/sudomarket-demo.mp4). Video vẫn minh họa luồng hỏi chat, đặt COD và theo dõi đơn; bố cục không phải bản hiện tại.
+
+![Chat gợi ý AirPure Y trong giao diện trước](docs/media/sudomarket-chat.webp)
+
+![Xử lý đơn mua trong giao diện trước](docs/media/sudomarket-flow.webp)
+
+Giọng thuyết minh tổng hợp bằng Piper TTS, giọng tiếng Việt vais1000; dữ liệu huấn luyện VAIS-1000 (CC BY 4.0, theo [model card](https://huggingface.co/rhasspy/piper-voices/blob/3d796cc2f2c884b3517c527507e084f7bb245aea/vi/vi_VN/vais1000/medium/MODEL_CARD)).
 
 </details>
 
