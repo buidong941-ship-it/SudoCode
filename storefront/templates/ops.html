@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#14251f">
+  <meta name="theme-color" content="#172b25">
   <title>Trung tâm vận hành · Sudo Market</title>
+  <link rel="stylesheet" href="/static/market-font.css">
   <link rel="stylesheet" href="/static/ops.css">
   <script src="/static/ops.js" defer></script>
 </head>
@@ -29,7 +30,7 @@
 <header class="topbar">
   <div class="brand-wrap">
     <a class="brand" href="/" aria-label="Trang chủ Sudo Market">
-      <svg class="monogram" viewBox="0 0 34 34" aria-hidden="true"><rect fill="#c8f18f" width="34" height="34" rx="10"/><path d="M11 22l3-11m3 13 4-15m1 13 3-11" stroke="#14251f" stroke-width="2.5"/></svg>
+      <svg class="monogram" viewBox="0 0 32 32" aria-hidden="true"><rect fill="#c9e4d0" width="32" height="32" rx="7"/><path d="M9 12h14l1.2 13H7.8L9 12Z" stroke="#172b25" stroke-width="1.8"/><path d="M12.5 13V10a3.5 3.5 0 1 1 7 0v3M13 19l2 2 4-4" stroke="#172b25" stroke-width="1.65"/></svg>
       <span>Sudo<span class="brand-market">Market</span></span>
     </a>
     <span class="workspace-mark">Trung tâm vận hành</span>
@@ -43,8 +44,6 @@
  <aside id="sidebar" hidden>
   <button type="button" id="nav-toggle" class="mobile-nav" aria-controls="nav" aria-expanded="false"><svg><use href="#i-menu"/></svg>Điều hướng</button>
   <div class="side-nav" id="nav">
-   <div class="nav-context"><b>Không gian vận hành</b><small>Sudo Market</small></div>
-   <p class="eyebrow">Điều hướng</p>
    <nav aria-label="Khu vực vận hành" id="tabs"></nav>
    <div class="aside-note"><svg aria-hidden="true"><use href="#i-guard"/></svg><div><strong>Quyền theo tài khoản</strong><small id="scope-note"></small></div></div>
   </div>
@@ -52,11 +51,11 @@
  <main id="content" tabindex="-1">
   <div id="gate" class="gate" role="status">Đang xác minh phiên đăng nhập…</div>
   <div id="workspace" hidden>
-   <div class="page-head"><div><p class="eyebrow" id="crumb">Trung tâm vận hành</p><h1 id="title">Đơn hàng</h1><p class="sub" id="desc"></p></div><button id="refresh" type="button" class="btn ghost"><svg><use href="#i-refresh"/></svg>Làm mới</button></div>
+   <div class="page-head"><div><p id="crumb" hidden>Trung tâm vận hành</p><h1 id="title">Đơn hàng</h1><p class="sub" id="desc"></p></div><button id="refresh" type="button" class="btn ghost"><svg><use href="#i-refresh"/></svg>Làm mới</button></div>
    <div id="notice" role="status" aria-live="polite" hidden></div>
    <section id="summary" class="metrics" aria-label="Tổng quan"></section>
    <section class="sheet" aria-label="Danh sách">
-    <header class="sheet-head"><div><p class="eyebrow" id="section-kicker">Vận hành</p><h2 id="sheet-title">Danh sách đơn</h2></div><div id="toolbar-actions"></div></header>
+    <header class="sheet-head"><div><p id="section-kicker" hidden>Vận hành</p><h2 id="sheet-title">Danh sách đơn</h2></div><div id="toolbar-actions"></div></header>
     <div id="filter-views" class="filter-views" hidden></div>
     <div class="filters" id="filters"></div>
     <div id="data" class="data"></div>

@@ -6,13 +6,13 @@ SudoCode gồm hai ứng dụng demo cho tư vấn bán hàng tiếng Việt: **
 
 Hỏi chat về máy lọc không khí, mở thẻ **AirPure Y**, thêm vào giỏ và xác nhận đơn COD. Khi nhân viên cập nhật đơn, khách xem được trạng thái mới trong tài khoản.
 
-| 1. Duyệt danh mục | 2. Hỏi trợ lý và xem thẻ gợi ý |
+| 1. Tìm và lọc sản phẩm | 2. Hỏi trợ lý và xem thẻ gợi ý |
 | --- | --- |
-| [![Trang chủ Sudo Market với thanh tìm sản phẩm và danh mục](docs/media/sudomarket-home-v2.webp)](docs/media/sudomarket-home-v2.webp) | [![Trợ lý Sudo Market gợi ý sản phẩm bằng thẻ có ảnh và liên kết chi tiết](docs/media/sudomarket-chat-v2.webp)](docs/media/sudomarket-chat-v2.webp) |
+| [![Trang chủ Sudo Market mở thẳng danh mục: thanh tìm kiếm, bộ lọc, giá và tình trạng hàng](docs/media/sudomarket-home-v2.webp)](docs/media/sudomarket-home-v2.webp) | [![Trợ lý Sudo Market gợi ý sản phẩm bằng thẻ có ảnh và liên kết chi tiết](docs/media/sudomarket-chat-v2.webp)](docs/media/sudomarket-chat-v2.webp) |
 
-Hai ảnh trên chụp giao diện hiện tại, dùng danh mục BTC và dữ liệu demo. Cách đặt tìm kiếm trước rồi thu hẹp kết quả tham khảo [hướng dẫn tìm sản phẩm của Shopee](https://help.shopee.vn/portal/4/article/79283); lối duyệt theo ngành hàng tham khảo [danh mục trên Lazada Việt Nam](https://www.lazada.vn/). Bộ lọc còn hàng lấy cảm hứng từ [cách thu hẹp kết quả theo tình trạng hàng của Amazon Business](https://docs.business.amazon.com/docs/refining-search-results).
+Hai ảnh dùng danh mục BTC và dữ liệu demo. Trang chủ ưu tiên thanh tìm kiếm, ngành hàng và lưới sản phẩm thay cho banner lớn; mỗi thẻ cho thấy giá và tình trạng hàng của cửa hàng demo. Cách tìm rồi thu hẹp kết quả tham khảo [hướng dẫn tìm sản phẩm của Shopee](https://help.shopee.vn/portal/4/article/79283); lối duyệt theo ngành hàng tham khảo [danh mục trên Lazada Việt Nam](https://www.lazada.vn/). Bộ lọc còn hàng lấy cảm hứng từ [cách thu hẹp kết quả theo tình trạng hàng của Amazon Business](https://docs.business.amazon.com/docs/refining-search-results).
 
-[Chạy trên máy](#chạy-nhanh-sudo-market) · [Phạm vi kiểm thử](storefront/VALIDATION.md) · [GitHub Actions](https://github.com/buidong941-ship-it/SudoCode/actions/workflows/ci.yml)
+[Chạy trên máy](#chạy-nhanh-sudo-market) · [Thiết kế giao diện](storefront/README.md#thiết-kế-giao-diện) · [Phạm vi kiểm thử](storefront/VALIDATION.md) · [GitHub Actions](https://github.com/buidong941-ship-it/SudoCode/actions/workflows/ci.yml)
 
 <details>
 <summary>Video và ảnh luồng mua ở giao diện trước</summary>
