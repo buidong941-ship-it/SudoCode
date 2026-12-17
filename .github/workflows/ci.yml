@@ -1,0 +1,65 @@
+name: Offline checks
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Storefront and public BTC smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+
+      - name: Install CPU-only test dependencies
+        id: dependencies
+        timeout-minutes: 4
+        run: |
+          python -m venv "$RUNNER_TEMP/sudocode-venv"
+          ci_python="$RUNNER_TEMP/sudocode-venv/bin/python"
+          "$ci_python" -m pip --disable-pip-version-check install --only-binary=:all: \
+            -r storefront/requirements.txt \
+            'Flask==3.1.3' 'mcp==1.30.0' 'SQLAlchemy==2.1.10'
+          "$ci_python" -m pip check
+
+      - name: Run Storefront HTTP tests (offline)
+        timeout-minutes: 2
+        run: |
+          test ! -e .env
+          test ! -L .env
+          test_home="$(mktemp -d "$RUNNER_TEMP/sudocode-store.XXXXXXXX")"
+          env -i PATH="$PATH" HOME="$test_home" LC_ALL=C.UTF-8 PYTHONUTF8=1 \
+            PYTHONDONTWRITEBYTECODE=1 RUN_PROFILE=ci STOREFRONT_CHAT_BACKEND=offline \
+            "$RUNNER_TEMP/sudocode-venv/bin/python" -m unittest discover -s storefront/tests -v
+
+      - name: Run original public BTC smoke (offline)
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 4
+        run: |
+          test ! -e .env
+          test ! -L .env
+          test_home="$(mktemp -d "$RUNNER_TEMP/sudocode-btc.XXXXXXXX")"
+          env -i PATH="$PATH" HOME="$test_home" LC_ALL=C.UTF-8 PYTHONUTF8=1 \
+            PYTHONDONTWRITEBYTECODE=1 OUT="$test_home/out" STEP_TIMEOUT=120 \
+            "$RUNNER_TEMP/sudocode-venv/bin/python" tests/smoke.py
