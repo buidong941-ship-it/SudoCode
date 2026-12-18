@@ -32,6 +32,8 @@ Các biến trên chỉ được dùng khi cơ sở dữ liệu được khởi 
 
 ## Demo đề xuất
 
+[Xem hai ảnh giao diện hiện tại](../README.md#xem-demo-sudo-market). Video trong cùng mục ghi lại giao diện trước, nên vị trí nút và cách trình bày có thể khác.
+
 1. Tìm AirPure Y trong catalog hoặc hỏi trợ lý về máy lọc cho phòng 25 m² có trẻ nhỏ. Xem thẻ sản phẩm, thông số, giá, tình trạng hàng và link chi tiết.
 2. Thêm đúng SKU vào giỏ, đăng nhập/tạo tài khoản khách hàng rồi xin báo giá COD. Kiểm tra địa chỉ, số lượng, tổng tiền; chỉ xác nhận sau khi xem lại. Điều kiện tồn kho, khuyến mãi và giới hạn COD lấy theo dữ liệu và quy tắc BTC.
 3. Xem đơn ở `/orders`. Dùng tài khoản khác trong phiên trình duyệt khác: không thấy đơn của khách thứ nhất.

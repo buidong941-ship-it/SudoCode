@@ -61,3 +61,32 @@
 #chat-root .st-support-form p{font-size:12px;line-height:1.45;margin:5px 0 10px}
 #chat-root .st-support-form label{display:block;font-size:12px;line-height:1.45;margin:8px 0}
 #chat-root .st-support-form input,#chat-root .st-support-form textarea{display:block;width:100%;font:inherit;border-radius:7px;border:1px solid #bdcfc3;color:#15291e;background:white;padding:8px;margin-top:4px}
+
+/* The assistant is part of the same store, with visibly sourced answers. */
+#chat-root{--st-ink:var(--ink,#14251f);--st-teal:var(--teal,#0b6754);--st-mint:var(--teal-soft,#e8f5ee);--st-line:var(--line,#e0e7e0)}
+#chat-root .st-chat-launch{background:var(--st-teal);border-color:transparent;color:#fff;box-shadow:0 6px 16px #20392d40;min-height:46px;min-width:46px}
+#chat-root .st-chat-head{background:var(--teal-dark,#084939);padding:13px 15px;gap:10px}
+#chat-root .st-chat-panel{width:min(432px,calc(100vw - 40px));border-radius:var(--radius,14px);border:1px solid var(--st-line);height:675px}
+#chat-root .st-chat-emblem{background:#215e4e;border-color:#79a792}
+#chat-root .st-chat-list{background:#f8f8f2;padding:12px 14px}
+#chat-root .st-chat-intro{background:#fff;padding:16px;border-radius:12px}
+#chat-root .st-chat-kicker{font-weight:800;font-size:10px;color:#355e4f}
+#chat-root .st-chat-chip{background:#f1f8f3;border-color:#d5e6d9}
+#chat-root .st-chat-bubble{background:#fff;border:1px solid var(--st-line)}
+#chat-root .st-chat-mine .st-chat-bubble{background:var(--st-teal);border-color:transparent}
+#chat-root .st-chat-tools{display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:0;list-style:none}
+#chat-root .st-chat-tools li{font-size:10px;font-weight:650;color:#295a49;padding:.16rem .42rem;border-radius:20px;background:var(--st-mint)}
+#chat-root .st-product-card{grid-template-columns:78px minmax(0,1fr);padding:9px;border-radius:12px;row-gap:6px}
+#chat-root .st-prod-image{width:78px;height:80px;background:#e7f2e9;border-radius:8px}
+#chat-root .st-prod-stock{background:var(--st-mint);color:#1e5344;border-radius:999px;padding:.1rem .38rem;font-weight:680}
+#chat-root .st-stock-out{background:#f8eee5;color:#773c19}
+#chat-root .st-prod-title{font-weight:730}
+#chat-root .st-prod-price{color:var(--teal-dark,#084939);font-weight:760;font-size:15px}
+#chat-root .st-chat-status:not(:empty){background:#fbfcf8;padding-block:4px;color:var(--teal-dark,#084939)}
+#chat-root :is(button,a,textarea,input):focus-visible{outline:3px solid #9d6716;outline-offset:2px}
+@media(max-width:680px){
+ #chat-root .st-chat-launch{display:grid;place-items:center;padding:0;width:45px;height:45px;min-width:45px;min-height:45px}
+ #chat-root .st-launch-text{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ #chat-root .st-chat-panel{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0}
+ #chat-root .st-chat-head{padding-top:max(14px,env(safe-area-inset-top))}
+}
