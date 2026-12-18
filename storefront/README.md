@@ -39,12 +39,6 @@ Các biến trên chỉ được dùng khi cơ sở dữ liệu được khởi 
 3. Xem đơn ở `/orders`. Dùng tài khoản khác trong phiên trình duyệt khác: không thấy đơn của khách thứ nhất.
 4. Vào `/staff` với tài khoản nhân viên, nhận/xử lý đơn theo trạng thái cho phép. Tải lại `/orders` bằng tài khoản khách. Admin thao tác dữ liệu **riêng** trong bản sao SQLite, không ghi đè fixtures gốc.
 
-## Thiết kế giao diện
-
-- Dùng [Be Vietnam Pro](https://github.com/google/fonts/tree/main/ofl/bevietnampro) để hiển thị tiếng Việt. Các tệp WOFF2 regular, semibold và bold được phục vụ từ ứng dụng; trình duyệt không cần lấy font qua CDN. Xem [giấy phép SIL OFL 1.1](static/fonts/be-vietnam-pro/OFL.txt).
-- Nền kem `#f6f5ef`, điểm nhấn xanh lục đậm `#20584a`, viền mảnh và góc bo 6 px cho nút/ô lọc chính. Chữ và ảnh hàng hóa được ưu tiên hơn các mảng trang trí.
-- Nhãn **Còn hàng**, **Hết hàng** và **Ngừng bán** lấy theo dữ liệu tồn/trạng thái trong ứng dụng. **Chỉ còn hàng** lọc trên dữ liệu đó; với sản phẩm có biến thể, khách chọn mẫu và xem tình trạng đúng biến thể. Giá và tồn của bộ demo không phải giá và tồn bên ngoài.
-
 ## Dữ liệu và bảo mật
 
 - Dữ liệu mẫu ban đầu: `catalog/products.json`, `inventory_timeline.json`, `promotions.json`. Thời điểm dữ liệu là ngày tham chiếu của bộ BTC; giá/tồn trong demo không phải giá bán hiện tại bên ngoài.

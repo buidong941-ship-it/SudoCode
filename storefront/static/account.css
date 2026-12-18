@@ -1,82 +1,79 @@
-/* Account pages use a quieter layout than catalog and product pages. */
-.account-layout,.orders-page{margin:10px auto 38px;min-width:0}
-.account-layout{max-width:940px;display:grid;grid-template-columns:minmax(220px,.84fr) minmax(0,1.16fr);grid-template-areas:"aside main";gap:clamp(22px,5vw,72px);align-items:start;padding:13px 0 0}
-.account-panel{grid-area:main;padding:clamp(16px,3vw,29px)!important;background:#fff;border:1px solid var(--line,#e1e1d8);border-radius:6px;box-shadow:none;min-width:0}
-.account-panel .page-title,.orders-page .page-title{font-size:clamp(1.54rem,3.2vw,2.12rem);font-weight:700;letter-spacing:-.033em;line-height:1.2;margin:0 0 7px}
-.account-panel .sub{color:var(--muted,#52665e)}
-.account-panel .tabs{display:flex;flex-wrap:wrap;padding:0;border-bottom:1px solid var(--line,#e1e1d8);margin:15px 0 14px;gap:22px}
-.account-panel .tabs .tab{flex:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted,#52665e);min-height:39px;border-radius:0;font-weight:600;padding:7px 3px}
-.account-panel .tabs .tab.selected{background:none;color:var(--teal-dark,#19473b);border-bottom-color:var(--teal,#20584a);box-shadow:none;font-weight:700}
-.account-panel #auth input,.account-panel #auth .btn,.account-actions .btn,.orders-page .order-page-head .btn,.orders-page .order-help .btn,.orders-page .order-help input,.orders-page .order-help select,.orders-page .order-help textarea{border-radius:4px}
+/* Layout for account and order history only. Shared store tokens stay in shop.css. */
+.account-layout,.orders-page{max-width:1100px;margin:0 auto 38px}
+.account-layout{display:grid;grid-template-columns:minmax(260px,.95fr) minmax(0,1.05fr);grid-template-areas:"aside main";gap:16px;align-items:stretch}
+.account-panel{grid-area:main;padding:clamp(20px,3.6vw,42px)!important;background:#fff;border:1px solid #e0e7e0;border-radius:18px;box-shadow:0 10px 29px #14251f08;min-width:0}
+.account-panel .page-title,.orders-page .page-title{font-size:clamp(1.7rem,4vw,2.7rem);letter-spacing:-.045em;line-height:1.12;margin:6px 0 10px}
+.account-panel .tabs{display:flex;flex-wrap:wrap;padding:4px;border-radius:11px;background:#eef3ef;margin:19px 0 12px;gap:4px}
+.account-panel .tabs .tab{flex:1;border:0;background:transparent;min-height:41px;border-radius:8px;font-weight:750}
+.account-panel .tabs .tab.selected{background:#fff;color:#084939;box-shadow:0 1px 4px #14251f24}
 .account-panel #auth .btn{width:100%}
-.account-aside{grid-area:aside;padding:12px 0 12px 17px;margin-top:12px;border-left:2px solid var(--teal,#20584a);color:var(--text,#253831)}
-.account-aside h2{font-size:clamp(1.06rem,2vw,1.38rem);font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0 0 9px}
-.account-aside p{max-width:33ch;color:var(--muted,#52665e);line-height:1.58;margin:0 0 13px}
-.account-aside a{color:var(--teal-dark,#19473b);text-decoration:underline;text-underline-offset:3px;font-size:.88rem;font-weight:600}
-.account-aside a:hover{color:var(--ink,#172b25)}
-.account-identity{display:flex;align-items:center;gap:9px;min-width:0;border-block:1px solid var(--line,#e1e1d8);padding:12px 0;margin:15px 0 12px}
-.account-avatar{width:35px;height:35px;flex:none;display:grid;place-items:center;background:var(--teal-soft,#edf3ed);color:var(--teal-dark,#19473b);border-radius:4px;font-size:1.04rem;font-weight:700}
+.account-aside{grid-area:aside;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 70% 52%,#245647,#17392e 53%,#14251f 100%);border-radius:18px;padding:clamp(22px,4.5vw,52px);color:#f3f8f4;min-height:354px}
+.account-kicker{color:#c8f18f;letter-spacing:.18em;font-weight:830;font-size:.74rem;margin:0 0 14px}
+.account-aside h2{max-width:290px;color:#f5fbf2;font-size:clamp(1.7rem,4vw,2.8rem);letter-spacing:-.045em;line-height:1.08;margin:0 0 12px}
+.account-aside p:not(.account-kicker){max-width:295px;color:#d4e5dc;line-height:1.52;margin:0 0 24px}
+.account-aside a{border-bottom:1px solid #7e9e89;color:white;padding:0 0 3px;font-size:.88rem;font-weight:750;text-decoration:none}
+.account-aside a:hover{border-color:white}
+.account-aside-mark{position:absolute;right:-57px;bottom:-45px;border:1px solid #9ec5a85e;border-radius:51%;width:270px;height:270px;transform:rotate(-22deg);z-index:-1;background:radial-gradient(circle at 50% 50%,transparent 0 30%,#c8f18f20 31% 32%,transparent 33% 49%,#c8f18f38 50% 50.5%,transparent 51% 62%,#c8f18f44 63% 63.5%,transparent 64%)}
+.account-identity{display:flex;align-items:center;gap:11px;min-width:0;border:1px solid #dfe7de;background:#f5f8f4;border-radius:12px;padding:12px;margin:18px 0}
+.account-avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;background:#dceee1;color:#084939;border-radius:12px;font-size:1.2rem;font-weight:780}
 .account-identity div{min-width:0;flex:1;overflow-wrap:anywhere}
-.account-identity strong,.account-identity small{display:block;line-height:1.38}
-.account-identity small{color:var(--muted,#52665e);margin-top:2px}
-.account-identity .tag{max-width:45%;white-space:normal;background:none;color:var(--muted,#52665e);border:0;padding:0;font-weight:600}
+.account-identity strong,.account-identity small{display:block;line-height:1.3}
+.account-identity small{color:#576b62;margin-top:2px}
+.account-identity .tag{max-width:45%;white-space:normal;text-align:center}
 .account-actions{display:flex!important;gap:8px;flex-wrap:wrap}
-.account-actions .btn{min-height:39px}
-.orders-page{max-width:1050px;padding-bottom:10px}
-.order-page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:8px 0 16px}
-.order-page-head .sub{color:var(--muted,#52665e);margin:0}
+.account-actions .btn{min-height:43px}
+.orders-page{padding-bottom:10px}
+.order-page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:13px;margin:12px 0 20px}
+.order-page-head .sub{margin:0}
 .order-page-head .btn{flex:none}
-.order-list-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted,#52665e);margin:16px 0 6px;font-size:.8rem;font-weight:600}
-.orders-page>.note{border-left:3px solid var(--teal,#20584a);border-radius:0;background:var(--teal-soft,#edf3ed)}
-.order-stack{border:1px solid var(--line,#e1e1d8);border-radius:6px;overflow:hidden;background:#fff}
-.orders-page .order{min-width:0;border:0;background:#fff;border-radius:0;box-shadow:none;margin:0;overflow:hidden}
-.orders-page .order+.order{border-top:1px solid var(--line,#e1e1d8)}
-.orders-page .order>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(85px,auto) minmax(85px,auto) 13px;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:13px 15px}
+.order-list-head{display:flex;justify-content:space-between;gap:10px;color:#576b62;margin:18px 0 8px;font-size:.78rem;font-weight:750}
+.order-stack{display:grid;gap:10px}
+.orders-page .order{min-width:0;border:1px solid #dfe6de;background:#fff;border-radius:14px;box-shadow:0 4px 14px #14251f08;margin:0;overflow:hidden}
+.orders-page .order>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto) minmax(85px,auto) 14px;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:14px 16px}
 .orders-page .order>summary::-webkit-details-marker{display:none}
-.orders-page .order>summary:hover{background:#f8f8f4}
+.orders-page .order>summary:hover{background:#f7faf7}
 .orders-page .order>summary:focus-visible{outline-offset:-3px}
 .orders-page .order-code{min-width:0;overflow-wrap:anywhere}
-.orders-page .order-code small{display:block;margin-top:2px;color:var(--muted,#52665e);font-size:.8rem}
-.orders-page .order-badge{display:inline-flex;gap:6px;align-items:center;justify-self:start;border:0;border-radius:0;padding:0;background:none;color:#2c5846;font-size:.83rem;font-weight:600;white-space:normal}
+.orders-page .order-code small{display:block;margin-top:3px;color:#576b62;font-size:.79rem}
+.orders-page .order-badge{display:inline-flex;gap:5px;align-items:center;justify-self:start;border-radius:999px;padding:4px 8px;background:#e8f5ee;color:#0d5743;font-size:.76rem;font-weight:750;white-space:normal}
 .order-badge::before{content:"";width:6px;height:6px;border-radius:50%;flex:none;background:currentColor}
-.orders-page .order-badge.pending{color:#765410}
-.orders-page .order-badge.shipping{color:#2a5675}
-.orders-page .order-badge.cancelled{color:#873f37}
-.orders-page .order-price{text-align:right;letter-spacing:-.015em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.orders-page .order-badge.pending{background:#fff0cc;color:#674b0e}
+.orders-page .order-badge.shipping{background:#e5eff9;color:#234e75}
+.orders-page .order-badge.cancelled{background:#f8e9e6;color:#7e332e}
+.orders-page .order-price{text-align:right;letter-spacing:-.02em;white-space:nowrap}
 .order-arrow{width:8px;height:8px;border:solid #4a6858;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-1px);justify-self:center;margin-bottom:4px}
 .orders-page .order[open] .order-arrow{transform:rotate(225deg);margin-bottom:0}
-.orders-page .order-body{border-top:1px solid var(--line,#e1e1d8);background:#f9f9f6;padding:13px 14px}
-.orders-page .order-info{display:grid;gap:10px;margin:0;padding:0;color:var(--text,#253831)}
-.order-detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:16px;align-items:start}
-.order-detail-card,.order-help{padding:6px 0;background:none;border:0;min-width:0}
-.order-detail-grid .order-detail-card+.order-detail-card{border-left:1px solid var(--line,#e1e1d8);padding-left:16px}
-.order-detail-card h3{font-size:1rem;margin:0 0 7px;letter-spacing:-.01em}
-.order-detail-card .sub{margin:5px 0 0}
-.order-detail-card .price-lines .divider{display:none}
-.order-timeline{list-style:none;padding:5px 0 0!important;margin:7px 0 0!important}
-.order-timeline li{display:grid;gap:2px;position:relative;margin-left:4px;padding:0 0 10px 13px;border-left:1px solid #d4e0d6;font-size:.84rem}
+.orders-page .order-body{border-top:1px solid #e6ece5;background:#f8faf7;padding:12px 14px}
+.orders-page .order-info{display:grid;gap:10px;margin:0;padding:0;color:#253b33}
+.order-detail-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:start}
+.order-detail-card,.order-help{padding:13px 14px;border-radius:10px;background:#fff;border:1px solid #e0e7e0;min-width:0}
+.order-detail-card h3{font-size:.95rem;margin:0 0 9px;letter-spacing:-.01em}
+.order-detail-card .sub{margin:6px 0 0}
+.order-timeline{list-style:none;padding:6px 0 0!important;margin:7px 0 0!important}
+.order-timeline li{display:grid;gap:2px;position:relative;margin-left:4px;padding:0 0 10px 13px;border-left:1px solid #dce9df;font-size:.81rem}
 .order-timeline li:last-child{padding-bottom:0}
-.order-timeline li::before{position:absolute;top:4px;left:-4px;content:"";background:#477e68;width:7px;height:7px;border-radius:50%}
-.order-timeline li small,.order-requests{color:var(--muted,#52665e)}
-.order-requests{font-size:.86rem;margin:0!important;padding-inline-start:1.2rem!important;overflow-wrap:anywhere}
-.order-help{border-top:1px solid var(--line,#e1e1d8);padding-top:10px}
-.order-help summary{cursor:pointer;color:var(--teal-dark,#19473b);font-size:.9rem;font-weight:700}
+.order-timeline li::before{position:absolute;top:3px;left:-4px;content:"";background:#6eac92;width:7px;height:7px;border-radius:50%}
+.order-timeline li small{color:#576b62}
+.order-requests{color:#576b62;font-size:.86rem;margin:0!important;padding-inline-start:1.2rem!important;overflow-wrap:anywhere}
+.order-help summary{cursor:pointer;color:#084939;font-size:.88rem;font-weight:750}
 .order-help form{margin-top:10px}
 @media(max-width:680px){
- .account-layout{grid-template-columns:1fr;grid-template-areas:"main" "aside";gap:13px;padding-top:0}
- .account-aside{padding:6px 0 6px 12px;margin-top:0}
- .account-aside p{max-width:48ch;margin-bottom:8px}
+ .account-layout{grid-template-columns:1fr;grid-template-areas:"main" "aside";gap:12px}
+ .account-aside{min-height:183px;padding:20px}
+ .account-aside h2{font-size:1.65rem}
+ .account-aside p:not(.account-kicker){font-size:.88rem;margin-bottom:12px}
+ .account-kicker{margin-bottom:9px}
  .account-identity{flex-wrap:wrap}
  .account-identity .tag{max-width:none}
  .order-page-head{align-items:flex-start}
- .order-page-head .btn{font-size:.76rem;padding:8px 9px;white-space:nowrap}
- .orders-page .order>summary{grid-template-columns:minmax(0,1fr) auto 12px;gap:7px 8px;padding:12px 9px}
+ .order-page-head .btn{font-size:.76rem;padding:8px 10px;white-space:nowrap}
+ .orders-page .order>summary{grid-template-columns:minmax(0,1fr) auto 12px;gap:7px 8px;padding:12px 10px}
  .orders-page .order-code{grid-column:1;grid-row:1}
  .orders-page .order-badge{grid-column:1;grid-row:2}
  .orders-page .order-price{grid-column:2;grid-row:1/3}
  .orders-page .order-arrow{grid-column:3;grid-row:1/3}
- .orders-page .order-body{padding:9px}
- .order-detail-grid{grid-template-columns:1fr;gap:9px}
- .order-detail-grid .order-detail-card+.order-detail-card{border-left:0;border-top:1px solid var(--line,#e1e1d8);padding-left:0;padding-top:10px}
+ .orders-page .order-body{padding:8px}
+ .order-detail-grid{grid-template-columns:1fr}
+ .order-detail-card,.order-help{padding:10px}
 }
-@media(max-width:325px){.account-identity .tag{flex-basis:100%}.order-page-head{flex-wrap:wrap}}
+@media(max-width:325px){.account-identity .tag{flex-basis:100%;text-align:left}.order-page-head{flex-wrap:wrap}}

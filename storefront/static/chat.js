@@ -4,7 +4,6 @@
   const root = document.getElementById('chat-root');
   if (!root || root.dataset.ready) return;
   root.dataset.ready = 'true';
-  if(/^\/(checkout|orders|account)\/?$/.test(location.pathname))root.dataset.flow='form';
   const el = (tag, cls, txt) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -14,24 +13,18 @@
   const btn = (cls, txt, fn) => {
     const n = el('button', cls, txt); n.type = 'button'; n.addEventListener('click', fn); return n;
   };
-  function glyph(){
-    const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg'), outline=document.createElementNS(ns,'path');
-    svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('width','19'); svg.setAttribute('height','19');
-    svg.setAttribute('aria-hidden','true'); svg.setAttribute('fill','none'); svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','1.6'); svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
-    outline.setAttribute('d','M20 10.9a7.9 7.9 0 0 1-8 7.6 8.5 8.5 0 0 1-2.6-.4L5 19.5l.9-3.5A7.1 7.1 0 0 1 4 10.9a8 8 0 0 1 16 0ZM8.6 11h6.8');svg.append(outline);return svg;
-  }
   const money = (v) => new Intl.NumberFormat('vi-VN', {style:'currency', currency:'VND'}).format(v);
   const launcher = el('button', 'st-chat-launch'); launcher.type='button';
-  launcher.append(glyph(),el('span','st-launch-text','Tư vấn mua sắm'));
+  launcher.append(el('span', 'st-chat-spark', '✦'), el('span','st-launch-text', 'Tư vấn mua sắm'));
   launcher.setAttribute('aria-controls', 'st-chat-panel'); launcher.setAttribute('aria-expanded','false');
   launcher.setAttribute('aria-label','Mở trợ lý tư vấn mua sắm'); root.append(launcher);
 
   const box=el('section','st-chat-panel'); box.id='st-chat-panel'; box.hidden=true;
   box.setAttribute('role','dialog'); box.setAttribute('aria-labelledby','st-chat-title'); root.append(box);
-  const head=el('div','st-chat-head');
+  const head=el('div','st-chat-head'); const emblem=el('span','st-chat-emblem','✦'); emblem.setAttribute('aria-hidden','true');
   const titleBlock=el('div','st-chat-titles'); const title=el('h2','', 'Trợ lý mua sắm'); title.id='st-chat-title';
-  titleBlock.append(title, el('span','st-chat-sub','Sudo Market'));
-  const x = btn('st-chat-close','×', close); x.setAttribute('aria-label','Thu gọn hội thoại'); head.append(titleBlock,x); box.append(head);
+  titleBlock.append(title, el('span','st-chat-sub','Sudo Market · Tư vấn theo catalog'));
+  const x = btn('st-chat-close','×', close); x.setAttribute('aria-label','Thu gọn hội thoại'); head.append(emblem,titleBlock,x); box.append(head);
   const list=el('div','st-chat-list'); list.setAttribute('role','log'); list.setAttribute('aria-label','Lịch sử hội thoại'); list.setAttribute('aria-live','polite'); list.setAttribute('aria-relevant','additions'); box.append(list);
   const note=el('div','st-chat-status',''); note.setAttribute('role','status'); box.append(note);
   const form=el('form','st-chat-form'); const input=el('textarea','st-chat-input'); input.rows=1; input.maxLength=900; input.placeholder='Hỏi về sản phẩm, so sánh hoặc tra đơn…'; input.setAttribute('aria-label','Nội dung câu hỏi');
@@ -40,10 +33,10 @@
   let backFocus, busy=false, principal=null, requestId=0, failedMessage=null;
   function welcome() {
     list.replaceChildren(); failedMessage=null;
-    const hero=el('div','st-chat-intro'); hero.append(el('h3','','Bạn cần tìm sản phẩm gì?'),el('p','','Bạn có thể hỏi theo ngân sách, so sánh hai mẫu hoặc kiểm tra đơn hàng.'));
+    const hero=el('div','st-chat-intro'); hero.append(el('span','st-chat-kicker','TƯ VẤN THEO NHU CẦU'), el('h3','','Bạn đang tìm gì?'),el('p','','So sánh mẫu, xem tình trạng hàng hoặc tìm sản phẩm theo nhu cầu của bạn.'));
     const prompts=el('div','st-chat-presets');
     const presets=[['Chọn máy lọc cho phòng 25 m²','Phòng 25 m² có trẻ nhỏ, tầm 6 triệu thì chọn máy lọc nào?'],['So sánh AirPure X và Y','So sánh AirPure X và AirPure Y'],['Theo dõi đơn hàng','Đơn của tôi đang ở đâu?'],['Nhờ nhân viên hỗ trợ','Mình muốn gặp nhân viên'],['Yêu cầu đã gửi','Kiểm tra yêu cầu hỗ trợ của tôi']];
-    for(const [label,q] of presets){const suggestion=btn('st-chat-chip',label,()=>ask(q));const arrow=el('span','','›');arrow.setAttribute('aria-hidden','true');suggestion.append(arrow);prompts.append(suggestion);}
+    for(const [label,q] of presets) prompts.append(btn('st-chat-chip',label,()=>ask(q)));
     hero.append(prompts); list.append(hero); note.textContent='';
   }
   function syncUser(u) {
@@ -69,7 +62,7 @@
     if (backFocus?.isConnected && backFocus!==document.body) backFocus.focus({preventScroll:true}); else launcher.focus({preventScroll:true});
   }
   function bubble(text, mine) {
-    const row=el('div',mine?'st-chat-row st-chat-mine':'st-chat-row'); row.append(el('span','st-chat-speaker',mine?'Bạn':'Tư vấn mua sắm'),el('div','st-chat-bubble',text));
+    const row=el('div',mine?'st-chat-row st-chat-mine':'st-chat-row'); row.append(el('span','st-chat-speaker',mine?'Bạn':'Trợ lý'),el('div','st-chat-bubble',text));
     list.append(row); list.scrollTop=list.scrollHeight; return row;
   }
   function href(path) {
@@ -156,11 +149,12 @@
       }
       if(data.form?.type==='support_request' && ['callback','handoff'].includes(data.form.kind)) row.append(supportForm(data.form.kind));
       if(Array.isArray(data.tools)){
-        const labels={'catalog.search':'catalog','inventory.check':'tồn kho','pricing.get_quote':'báo giá','order.status':'đơn hàng','cart.read':'giỏ hàng','policy.lookup':'chính sách','support.status':'yêu cầu hỗ trợ'};
-        const sources=[...new Set(data.tools)].filter(k=>Object.hasOwn(labels,k)).map(k=>labels[k]);
-        if(sources.length)row.append(el('p','st-chat-tools','Đối chiếu: '+sources.join(', ')+'.'));
+        const labels={'catalog.search':'Đã tra catalog','inventory.check':'Đã kiểm tra tồn','pricing.get_quote':'Đã lấy giá','order.status':'Đã tra đơn','cart.read':'Đã kiểm tra giỏ','policy.lookup':'Đã tra chính sách','support.status':'Đã tra yêu cầu'};
+        const tags=el('ul','st-chat-tools');tags.setAttribute('aria-label','Nguồn thông tin');
+        for(const k of new Set(data.tools))if(Object.hasOwn(labels,k))tags.append(el('li','',labels[k]));
+        if(tags.childNodes.length)row.append(tags);
       }
-      if(data.mode==='catalog') row.append(el('small','st-chat-mode','Chế độ theo quy tắc'));
+      if(data.mode==='catalog') row.append(el('small','st-chat-mode','Trả lời theo quy tắc và dữ liệu cửa hàng'));
       else if(['qwen','deepseek'].includes(data.mode))row.append(el('small','st-chat-mode','AI · '+data.mode));
       note.textContent=''; list.scrollTop=list.scrollHeight;
     } catch(e) { if(id!==requestId)return; outgoing.append(el('small','st-chat-failed','Chưa có phản hồi')); failedMessage={text:message,row:outgoing}; note.textContent=e.message||'Chưa nhận được phản hồi. Vui lòng thử lại.'; input.value=message; }

@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f5ef">
+<meta name="theme-color" content="#14251f">
 <title>Sudo Market · Cửa hàng trực tuyến</title>
-<link rel="stylesheet" href="/static/market-font.css">
 <link rel="stylesheet" href="/static/shop.css">
 <link rel="stylesheet" href="/static/marketplace.css">
 <link rel="stylesheet" href="/static/trade-journey.css">
@@ -25,12 +24,12 @@
     <form class="head-search" action="/" role="search">
       <label class="sr" for="hdr-q">Tìm sản phẩm</label>
       <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-      <input id="hdr-q" type="search" name="q" placeholder="Tìm sản phẩm, thương hiệu, mã SKU" list="catalog-suggestions">
+      <input id="hdr-q" type="search" name="q" placeholder="Tìm sản phẩm, thương hiệu hoặc mã SKU" list="catalog-suggestions">
       <datalist id="catalog-suggestions"></datalist>
       <button class="search-submit" aria-label="Tìm kiếm">Tìm kiếm</button>
     </form>
     <nav aria-label="Tài khoản và mua hàng" class="main-nav">
-      <a href="/orders" class="nav-orders nav-action" aria-label="Đơn hàng">
+      <a href="/orders" class="nav-orders nav-action">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-2-1.5-3 1.5-3-1.5L7 21V3zm3 5h4m-4 4h4m-4 4h4"/></svg><span>Đơn hàng</span>
       </a>
       <a href="/account" class="nav-action account-nav">
@@ -47,8 +46,9 @@
       <a href="/?group=gia-dung#danh-muc">Gia dụng</a>
       <a href="/?group=thoi-trang#danh-muc">Thời trang</a>
       <a href="/?group=me-be#danh-muc">Mẹ &amp; bé</a>
+      <a href="/orders" class="mobile-orders">Đơn hàng</a>
     </nav>
-    <button class="nav-chat" type="button" data-open-chat><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11H9l-4 3V5zm4 5h6m-6 3h4"/></svg><span>Tư vấn</span></button>
+    <button class="nav-chat" type="button" data-open-chat>✦ <span>Hỏi trợ lý AI</span></button>
   </div></div>
 </header>
 <main tabindex="-1" id="main" class="wrap"><div class="loading" role="status">Đang tải cửa hàng…</div></main>
